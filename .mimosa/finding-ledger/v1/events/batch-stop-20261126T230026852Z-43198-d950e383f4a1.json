@@ -1,0 +1,74 @@
+{
+  "schemaVersion": "mimosa-finding-ledger-batch/v1",
+  "batchId": "stop-20261126T230026852Z-43198-d950e383f4a1",
+  "runId": "20261126T230026852Z-43198-d950e383f4a1",
+  "runStatus": "inconclusive",
+  "coverage": {
+    "status": "partial",
+    "reasons": [
+      {
+        "code": "baseline_snapshot_unreadable",
+        "stage": "baseline-read",
+        "target": "package-lock.json",
+        "detail": "file is missing from task baseline",
+        "affectsCompletion": true
+      },
+      {
+        "code": "project_check_failed",
+        "stage": "baseline-read",
+        "target": "package-lock.json",
+        "detail": "baseline_snapshot_unreadable: file is missing from task baseline",
+        "affectsCompletion": true
+      }
+    ]
+  },
+  "source": {
+    "component": "zcode-hook",
+    "operationId": "Stop"
+  },
+  "revision": null,
+  "diffHash": "db2aa88f10a2053060fa9a9c76c0e3f416940af1ec8a52c3b20b4fdf9c9eee7d",
+  "rulesVersion": "unavailable",
+  "sessionHash": "fa2c009e043533b5e4a6d0a7cb38289bf692c875abe471d685b41daaf6dddd94",
+  "reportRef": ".mimosa/reports/task-review-sess_7de0677c-77df-4416-aaf1-214f0f04459a-20261126T230026852Z-43198-d950e383f4a1.json",
+  "events": [
+    {
+      "eventId": "hook-53f9f053a742f922aff36fe571b5087c",
+      "findingId": "mimosa-b25107dcd36c2f2ba37bf16f",
+      "type": "finding_observed",
+      "at": "2026-11-26T23:00:26.852Z",
+      "identity": {
+        "projectRelativeFile": "package.json",
+        "ruleId": "mimosa.supply.version-range",
+        "codeEvidenceHash": "440d1e61e76aefab8083de83072bbbab019961c2c921d6d2cb70a3f7dc7a4064",
+        "confidence": "stable"
+      },
+      "scope": "direct",
+      "line": 7,
+      "endLine": 7,
+      "reasonCode": "observe",
+      "reportedToAgent": false,
+      "evidence": {
+        "kind": "source",
+        "boundary": "candidate",
+        "producer": "deterministic",
+        "evidenceHash": "440d1e61e76aefab8083de83072bbbab019961c2c921d6d2cb70a3f7dc7a4064"
+      },
+      "sequence": 0
+    }
+  ],
+  "observedFindingIds": [],
+  "verifiedFiles": [
+    {
+      "file": "vite.config.js",
+      "direct": "complete",
+      "projectContext": "partial"
+    },
+    {
+      "file": "src/js/main.js",
+      "direct": "complete",
+      "projectContext": "partial"
+    }
+  ],
+  "recordedAt": "2026-11-26T23:00:27.062Z"
+}

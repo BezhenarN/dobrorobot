@@ -1,0 +1,155 @@
+/* Общий стиль образовательного портала — детская аудитория, крупные элементы, яркие, но не кричащие цвета */
+:root {
+  --bg: #fdf6ec;
+  --card: #ffffff;
+  --accent: #ff8c42;
+  --accent2: #4f9cf9;
+  --accent3: #7bc86c;
+  --text: #33322e;
+  --muted: #8a8578;
+  --radius: 24px;
+  font-size: 16px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: "Comfortaa", "Comic Sans MS", "Segoe UI", system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+}
+
+a { text-decoration: none; color: inherit; }
+
+/* Главная: сетка карточек программ */
+.home {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 48px 24px;
+}
+.home__title {
+  text-align: center;
+  font-size: 2.2rem;
+  margin-bottom: 8px;
+}
+.home__subtitle {
+  text-align: center;
+  color: var(--muted);
+  margin-bottom: 40px;
+}
+.home__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 24px;
+}
+.program-card {
+  background: var(--card);
+  border-radius: var(--radius);
+  padding: 32px 24px;
+  text-align: center;
+  box-shadow: 0 6px 24px rgba(60, 40, 10, 0.08);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.program-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 32px rgba(60, 40, 10, 0.14);
+}
+.program-card__icon {
+  font-size: 64px;
+  line-height: 1;
+}
+.program-card__name {
+  font-size: 1.3rem;
+  font-weight: 700;
+}
+.program-card__desc {
+  color: var(--muted);
+  font-size: 0.95rem;
+  flex: 1;
+}
+.program-card__go {
+  display: inline-block;
+  background: var(--accent);
+  color: #fff;
+  padding: 12px 28px;
+  border-radius: 999px;
+  font-weight: 700;
+}
+.program-card--astronomy .program-card__go { background: var(--accent2); }
+.program-card--english .program-card__go { background: var(--accent); }
+.program-card--peterson .program-card__go { background: var(--accent3); }
+
+/* Экран урока: общий каркас для всех трёх программ */
+.lesson {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 24px;
+}
+.lesson__topbar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+.lesson__back {
+  background: var(--card);
+  border-radius: 999px;
+  padding: 10px 20px;
+  font-weight: 700;
+  box-shadow: 0 2px 8px rgba(60, 40, 10, 0.08);
+}
+.lesson__title {
+  flex: 1;
+  font-size: 1.4rem;
+}
+.lesson__progress {
+  height: 12px;
+  background: #efe7d8;
+  border-radius: 999px;
+  overflow: hidden;
+  margin-bottom: 24px;
+}
+.lesson__progress-bar {
+  height: 100%;
+  background: var(--accent3);
+  border-radius: 999px;
+  transition: width 0.3s ease;
+}
+.task {
+  background: var(--card);
+  border-radius: var(--radius);
+  padding: 32px;
+  box-shadow: 0 6px 24px rgba(60, 40, 10, 0.08);
+  text-align: center;
+}
+.task__question {
+  font-size: 1.5rem;
+  margin-bottom: 24px;
+}
+.task__options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  justify-content: center;
+}
+.task__option {
+  background: var(--bg);
+  border: 3px solid transparent;
+  border-radius: 16px;
+  padding: 16px 24px;
+  font-size: 1.2rem;
+  cursor: pointer;
+  transition: border-color 0.15s ease, transform 0.1s ease;
+}
+.task__option:hover { transform: scale(1.03); }
+.task__option--correct { border-color: var(--accent3); background: #eaf7e6; }
+.task__option--wrong { border-color: #e26d5a; background: #fdeae6; }
+.task__feedback {
+  margin-top: 20px;
+  font-size: 1.3rem;
+  min-height: 1.8em;
+}
