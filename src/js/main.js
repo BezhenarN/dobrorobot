@@ -9,7 +9,8 @@ const sections = [];
 
 allNavLinks.forEach(link => {
   const href = link.getAttribute('href');
-  if (href && href.startsWith('#')) {
+  // Guard against bare "#" links (logo, footer socials) — querySelector('#') throws
+  if (href && href.length > 1 && href.startsWith('#')) {
     const section = document.querySelector(href);
     if (section) sections.push({ el: section, link });
   }
@@ -35,7 +36,11 @@ highlightActive();
 /* ----- Smooth scroll for anchor links ----- */
 document.querySelectorAll('a[href^="#"]').forEach(anchor => {
   anchor.addEventListener('click', (e) => {
-    const target = document.querySelector(anchor.getAttribute('href'));
+    const href = anchor.getAttribute('href');
+    // Skip bare "#" (logo, socials) — querySelector('#') throws a SyntaxError
+    if (!href || href === '#') return;
+
+    const target = document.querySelector(href);
     if (target) {
       e.preventDefault();
       target.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -81,8 +86,8 @@ if (form) {
     const originalText = btn.textContent;
     btn.textContent = '✓ Заявка отправлена!';
     btn.disabled = true;
-    btn.style.background = 'var(--teal)';
-    btn.style.borderColor = 'var(--teal)';
+    btn.style.background = 'var(--color-success)';
+    btn.style.borderColor = 'var(--color-success)';
 
     console.log('Form submission:', obj);
 
