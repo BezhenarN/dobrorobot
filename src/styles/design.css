@@ -158,18 +158,86 @@
   font-size: var(--h1-size);
   font-weight: var(--weight-black);
   line-height: var(--lh-tight);
-  color: var(--color-text-primary);
+  color: #ffffff;
   letter-spacing: var(--tracking-tight);
   margin-bottom: var(--space-6);
+  text-shadow: 0 2px 24px rgba(0,0,0,0.6);
 }
 
 .hero__subtitle {
   font-size: clamp(1rem, 2vw, 1.2rem);
   font-weight: var(--weight-regular);
   line-height: var(--lh-relaxed);
-  color: var(--color-text-body);
+  color: rgba(255,255,255,0.85);
   max-width: 600px;
   margin: 0 auto var(--space-8);
+}
+@media (min-width: 1024px) {
+  .hero__subtitle {
+    margin-left: 0;
+    margin-right: 0;
+    max-width: 520px;
+  }
+  .hero__title {
+    font-size: clamp(2.6rem, 4.4vw, 3.8rem);
+  }
+}
+
+/* ===== Hero — cinematic entrance ===== */
+.hero__content [data-hero-enter] {
+  opacity: 0;
+  transform: translateY(26px);
+  transition: opacity 0.7s ease, transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.hero__content [data-hero-enter].is-title {
+  filter: blur(10px);
+  transition: opacity 0.8s ease, transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1), filter 0.8s ease;
+}
+.hero.is-loaded .hero__content [data-hero-enter] {
+  opacity: 1;
+  transform: translateY(0);
+}
+.hero.is-loaded .hero__content [data-hero-enter].is-title {
+  filter: blur(0);
+}
+.hero.is-loaded .hero__content [data-hero-enter]:nth-child(1) { transition-delay: 0.1s; }
+.hero.is-loaded .hero__content [data-hero-enter]:nth-child(2) { transition-delay: 0.32s; }
+.hero.is-loaded .hero__content [data-hero-enter]:nth-child(3) { transition-delay: 0.54s; }
+
+/* Stall guard — force final state when the compositor freezes the entrance */
+.hero.is-settled .hero__content [data-hero-enter],
+.hero.is-settled .hero__scroll-hint,
+.hero__mascot-inner.is-settled {
+  opacity: 1 !important;
+  transform: none !important;
+  filter: none !important;
+  transition: none !important;
+  animation-delay: 0s !important;
+}
+
+.hero__scroll-hint {
+  opacity: 0;
+  transition: opacity 0.6s ease 1.2s;
+}
+.hero.is-loaded .hero__scroll-hint { opacity: 1; }
+.hero__scroll-hint svg { animation: scroll-bob 1.6s ease-in-out infinite; }
+@keyframes scroll-bob {
+  0%, 100% { transform: translateY(0); opacity: 1; }
+  50% { transform: translateY(6px); opacity: 0.5; }
+}
+
+/* Aurora blob drift */
+@keyframes aurora-drift-1 {
+  0% { transform: translate(0, 0) scale(1); }
+  100% { transform: translate(-6vw, 8vh) scale(1.15); }
+}
+@keyframes aurora-drift-2 {
+  0% { transform: translate(0, 0) scale(1); }
+  100% { transform: translate(7vw, -6vh) scale(1.2); }
+}
+@keyframes aurora-drift-3 {
+  0% { transform: translate(0, 0) scale(1); }
+  100% { transform: translate(-5vw, -7vh) scale(1.25); }
 }
 
 .about__card h3,
@@ -522,35 +590,41 @@
   border-bottom: none;
 }
 
-/* ============================================
-   ANIMATION: Hero Features — "Soft Pulse"
-   ============================================ */
-.hero__feature--pill::before {
+/* ===== Hero — CTA shimmer + pulse ring ==== */
+.hero__cta {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  box-shadow: 0 10px 28px rgba(255, 107, 107, 0.35);
+}
+.hero__cta::before {
   content: '';
   position: absolute;
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
-  opacity: 0.15;
-  top: 50%;
-  right: 10px;
-  transform: translateY(-50%);
-  animation: soft-pulse 2.5s ease-in-out infinite;
+  inset: -2px;
+  border-radius: inherit;
+  border: 2px solid rgba(255, 107, 107, 0.55);
+  z-index: -1;
+  animation: cta-ring 2.6s ease-out infinite;
 }
-
-.hero__feature:nth-child(1) .hero__feature--pill::before { background: var(--color-teal-400); animation-delay: 0s; }
-.hero__feature:nth-child(2) .hero__feature--pill::before { background: var(--color-purple-500); animation-delay: 0.8s; }
-.hero__feature:nth-child(3) .hero__feature--pill::before { background: var(--color-yellow-300); animation-delay: 1.6s; }
-
-@keyframes soft-pulse {
-  0%, 100% { opacity: 0.1; transform: translateY(-50%) scale(1); }
-  50% { opacity: 0.25; transform: translateY(-50%) scale(1.5); }
+@keyframes cta-ring {
+  0% { opacity: 0.9; transform: scale(1); }
+  100% { opacity: 0; transform: scale(1.35); }
 }
-
-.hero__feature-icon,
-.hero__feature-text {
-  position: relative;
-  z-index: 1;
+.hero__cta::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -60%;
+  width: 45%;
+  height: 100%;
+  background: linear-gradient(105deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+  transform: skewX(-20deg);
+  animation: cta-shimmer 3.2s ease-in-out infinite;
+  pointer-events: none;
+}
+@keyframes cta-shimmer {
+  0% { left: -60%; }
+  55%, 100% { left: 130%; }
 }
 
 /* ============================================
@@ -590,39 +664,6 @@
 }
 
 /* ============================================
-   SCROLL REVEAL — "Float Up" (staggered)
-   ============================================ */
-.reveal {
-  opacity: 0;
-  transform: translateY(30px);
-  transition: opacity 0.6s ease, transform 0.6s ease;
-}
-.reveal.visible {
-  opacity: 1;
-  transform: translateY(0);
-}
-
-.about__grid .about__card:nth-child(1) { transition-delay: 0.05s; }
-.about__grid .about__card:nth-child(2) { transition-delay: 0.1s; }
-.about__grid .about__card:nth-child(3) { transition-delay: 0.15s; }
-.about__grid .about__card:nth-child(4) { transition-delay: 0.2s; }
-.about__grid .about__card:nth-child(5) { transition-delay: 0.25s; }
-.about__grid .about__card:nth-child(6) { transition-delay: 0.3s; }
-
-.programs__grid .program-card:nth-child(1) { transition-delay: 0.05s; }
-.programs__grid .program-card:nth-child(2) { transition-delay: 0.15s; }
-.programs__grid .program-card:nth-child(3) { transition-delay: 0.25s; }
-
-.team__grid .team-card:nth-child(1) { transition-delay: 0.05s; }
-.team__grid .team-card:nth-child(2) { transition-delay: 0.12s; }
-.team__grid .team-card:nth-child(3) { transition-delay: 0.19s; }
-.team__grid .team-card:nth-child(4) { transition-delay: 0.26s; }
-
-.pricing__grid .pricing-card:nth-child(1) { transition-delay: 0.05s; }
-.pricing__grid .pricing-card:nth-child(2) { transition-delay: 0.12s; }
-.pricing__grid .pricing-card:nth-child(3) { transition-delay: 0.19s; }
-
-/* ============================================
    MICRO-INTERACTIONS & ACCESSIBILITY
    ============================================ */
 
@@ -652,7 +693,7 @@
 .nav-bar__link::after {
   content: '';
   position: absolute;
-  bottom: 4px;
+  bottom: 5px;
   left: 50%;
   width: 0;
   height: 2px;
@@ -661,7 +702,8 @@
   transform: translateX(-50%);
   transition: width 0.25s ease;
 }
-.nav-bar__link:hover::after {
+.nav-bar__link:hover::after,
+.nav-bar__link.active::after {
   width: 60%;
 }
 
@@ -687,11 +729,6 @@
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
-
-  .reveal {
-    opacity: 1;
-    transform: none;
-  }
 }
 
 /* ============================================
@@ -714,6 +751,20 @@
   .hero__subtitle {
     font-size: 0.95rem;
     margin-bottom: var(--space-6);
+  }
+  .hero__scroll-hint {
+    display: none;
+  }
+  .hero {
+    padding: 32px 20px 110px;
+  }
+  .hero__grid {
+    gap: 4px;
+  }
+  .hero__mascot {
+    order: -1;
+    margin-top: 0;
+    margin-bottom: 4px;
   }
   .about__card h3,
   .program-card__title {
