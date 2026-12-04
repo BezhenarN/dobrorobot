@@ -181,9 +181,8 @@ ul { list-style: none; }
   transition: opacity 0.2s;
 }
 .nav-bar__logo:hover { opacity: 0.85; }
-.nav-bar__logo-img { display: none; height: 36px; width: auto; }
-.nav-bar__logo:hover .nav-bar__logo-img { opacity: 1; }
-.nav-bar__logo-emoji { font-size: 1.6rem; }
+.nav-bar__logo-default { display: block; height: 36px; width: auto; }
+.nav-bar__logo-emoji { display: none; }
 
 .nav-bar__links {
   display: flex;
@@ -298,7 +297,7 @@ ul { list-style: none; }
   position: fixed;
   inset: 0;
   z-index: 10;
-  background: url('/hero-bg.webp') center/cover no-repeat;
+  background: linear-gradient(180deg, #0a0a1a 0%, #0d1033 30%, #12144a 60%, #1a1a3e 100%);
   min-height: 100vh;
   display: flex;
   flex-direction: column;
@@ -332,6 +331,14 @@ ul { list-style: none; }
 }
 .hero__aurora { z-index: 0; }
 .hero__canvas { z-index: 1; }
+.hero__bg-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: url('/hero-bg.webp') center/cover no-repeat;
+  opacity: 0.12;
+  pointer-events: none;
+}
 .hero__aurora-blob {
   position: absolute;
   border-radius: 50%;
@@ -446,7 +453,7 @@ ul { list-style: none; }
     right: auto;
     left: 50%;
     top: auto;
-    bottom: 16px;
+    bottom: 80px;
     width: min(50vw, 180px);
     transform: translateX(-50%);
   }
@@ -704,10 +711,16 @@ ul { list-style: none; }
   box-shadow: var(--shadow-card);
   text-align: center;
   transition: opacity 0.7s ease, transform 0.25s, box-shadow 0.25s;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
 }
 .pricing-card:hover {
   transform: translateY(-4px);
   box-shadow: var(--shadow-pop);
+}
+.pricing-card .btn {
+  margin-top: auto;
 }
 
 /* ============================================
@@ -858,6 +871,16 @@ ul { list-style: none; }
   opacity: 0;
   transform: translateX(-50%);
   will-change: transform, opacity;
+  pointer-events: none;
+  image-rendering: auto;
+  filter: saturate(0.8) brightness(0.9);
+}
+.about__planet::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at center, rgba(78,205,196,0.08) 0%, transparent 70%);
+  mix-blend-mode: screen;
   pointer-events: none;
 }
 

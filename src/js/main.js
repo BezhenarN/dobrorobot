@@ -268,6 +268,7 @@ if (hero) {
   /* ---- Parallax: mouse depth + scroll fade ---- */
   (function initHeroParallax() {
     const content = hero.querySelector('.hero__content');
+    const logo = hero.querySelector('.hero__logo');
     const aurora = hero.querySelector('.hero__aurora');
     const canvas = hero.querySelector('.hero__canvas');
     const hint = hero.querySelector('.hero__scroll-hint');
@@ -284,6 +285,10 @@ if (hero) {
       const fade = Math.max(0, 1 - scrollY / 520);
       content.style.transform = `translate3d(${currentX * 18}px, ${currentY * 12 + scrollY * 0.24}px, 0)`;
       content.style.opacity = String(fade);
+      if (logo) {
+        logo.style.transform = `translate3d(0, ${-scrollY * 0.3}px, 0)`;
+        logo.style.opacity = String(Math.max(0, 1 - scrollY / 400));
+      }
       aurora.style.transform = `translate3d(${currentX * -32}px, ${currentY * -22 + scrollY * 0.14}px, 0)`;
       if (canvas) {
         canvas.style.transform = `translate3d(${currentX * -16}px, ${currentY * -12 + scrollY * 0.08}px, 0)`;
