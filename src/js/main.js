@@ -116,11 +116,23 @@ if (form) {
     const viewportH = window.innerHeight || 1;
     // Planet starts at 3rd third of robot animation (heroProgress ~0.67)
     const heroProgress = scrollY / heroH;
-    const p = Math.max(0, Math.min(1, (heroProgress - 0.20) / 0.80));
-    const ty = -p * viewportH * 2;
-    const sc = 1 + p * 0.5;
+    const p = Math.max(0, (heroProgress - 0.20) / 0.80);
+    // Time-warp hold: slow the planet near its peak (p 0.8 → 1.25)
+    let warpedP;
+    if (p <= 0.8) {
+      warpedP = p;
+    } else if (p <= 1.25) {
+      const t = (p - 0.8) / 0.45;
+      warpedP = 0.8 + t * 0.08;
+    } else {
+      warpedP = 0.88 + (p - 1.25);
+    }
+    const ty = -warpedP * viewportH * 2;
+    const sc = 1 + Math.min(1, p) * 0.5;
+    // Fade in on appear, no fade-out — planet just keeps flying up
+    const fadeIn = Math.min(1, p * 3);
     planet.style.transform = `translateX(-50%) translateY(${ty}px) scale(${sc})`;
-    planet.style.opacity = String(Math.min(1, p * 3));
+    planet.style.opacity = String(fadeIn);
   }
 
   window.addEventListener('scroll', draw, { passive: true });
@@ -413,3 +425,88 @@ if (hero) {
     draw();
   })();
 }
+
+/* ==========================================
+   PRICING — horizontal slider
+   ========================================== */
+(function initPricingSlider() {
+  const grid = document.querySelector('.pricing__grid');
+  const wrapper = document.querySelector('.pricing__wrapper');
+  if (!grid || !wrapper) return;
+
+  const slides = grid.querySelectorAll('.pricing__slide');
+  const dotsContainer = wrapper.querySelector('.pricing-dots');
+  const prevBtn = wrapper.querySelector('.pricing-controls__btn--prev');
+  const nextBtn = wrapper.querySelector('.pricing-controls__btn--next');
+
+  let current = 0;
+  let perView = 1;
+
+  function calcPerView() {
+    return window.matchMedia('(min-width: 769px)').matches ? 3 : 1;
+  }
+
+  function totalGroups() {
+    return Math.max(1, slides.length - perView + 1);
+  }
+
+  function buildDots() {
+    if (!dotsContainer) return;
+    dotsContainer.innerHTML = '';
+    const total = totalGroups();
+    for (let i = 0; i < total; i++) {
+      const dot = document.createElement('button');
+      dot.className = 'pricing-dots__dot' + (i === current ? ' is-active' : '');
+      dot.setAttribute('aria-label', 'Слайд ' + (i + 1));
+      dot.addEventListener('click', () => goTo(i));
+      dotsContainer.appendChild(dot);
+    }
+  }
+
+  function updateDots() {
+    if (!dotsContainer) return;
+    dotsContainer.querySelectorAll('.pricing-dots__dot').forEach((dot, i) => {
+      dot.classList.toggle('is-active', i === current);
+    });
+  }
+
+  function goTo(index) {
+    const max = totalGroups() - 1;
+    current = Math.max(0, Math.min(index, max));
+    const slideWidth = slides[0].offsetWidth;
+    const gap = 28;
+    const offset = current * (slideWidth + gap);
+    grid.scrollTo({ left: offset, behavior: 'smooth' });
+    updateDots();
+  }
+
+  if (prevBtn) prevBtn.addEventListener('click', () => goTo(current - 1));
+  if (nextBtn) nextBtn.addEventListener('click', () => goTo(current + 1));
+
+  // Sync on manual scroll
+  grid.addEventListener('scroll', () => {
+    const slideWidth = slides[0].offsetWidth;
+    const gap = 28;
+    const newIndex = Math.round(grid.scrollLeft / (slideWidth + gap));
+    if (newIndex !== current) {
+      current = newIndex;
+      updateDots();
+    }
+  }, { passive: true });
+
+  // Init
+  function init() {
+    perView = calcPerView();
+    if (current >= totalGroups()) current = totalGroups() - 1;
+    buildDots();
+    updateDots();
+  }
+
+  init();
+  window.addEventListener('resize', () => {
+    perView = calcPerView();
+    if (current >= totalGroups()) current = totalGroups() - 1;
+    buildDots();
+    updateDots();
+  }, { passive: true });
+})();
