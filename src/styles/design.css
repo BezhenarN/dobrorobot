@@ -179,7 +179,19 @@
     max-width: 520px;
   }
   .hero__title {
-    font-size: clamp(2.6rem, 4.4vw, 3.8rem);
+    font-size: clamp(2.2rem, 3.2vw, 3rem);
+  }
+}
+@media (max-width: 1440px) {
+  :root {
+    --h1-size: clamp(1.8rem, 2.8vw, 2.4rem);
+  }
+  .hero__title {
+    font-size: var(--h1-size);
+  }
+  .hero__subtitle {
+    max-width: 480px;
+    font-size: clamp(0.9rem, 1.4vw, 1.1rem);
   }
 }
 
@@ -309,11 +321,6 @@
   margin-bottom: var(--space-7);
 }
 
-.program-card__list li {
-  font-weight: var(--weight-medium);
-  font-size: 0.9rem;
-}
-
 .pricing-card__features li {
   font-weight: var(--weight-medium);
   font-size: 0.95rem;
@@ -381,12 +388,7 @@
 
 .footer__copy {
   font-size: 0.85rem;
-  color: rgba(255,255,255,0.4);
-}
-
-.footer__nav a {
-  font-weight: var(--weight-medium);
-  font-size: 0.9rem;
+  color: rgba(255,255,255,0.6);
 }
 
 /* ============================================
@@ -420,6 +422,8 @@
   font-weight: var(--weight-semibold);
   color: var(--color-teal-500);
   margin-bottom: var(--space-4);
+  position: relative;
+  z-index: 1;
   animation: badge-float 3s ease-in-out infinite;
 }
 
@@ -436,24 +440,6 @@
   0%, 100% { transform: translateY(0); }
   50% { transform: translateY(-2px); }
 }
-
-.program-card__list {
-  border-top: 1px solid var(--color-border);
-}
-
-.program-card__list li {
-  padding: var(--space-1) 0;
-  position: relative;
-  z-index: 1;
-}
-
-.program-card__list li::before {
-  content: '✓ ';
-  font-weight: var(--weight-black);
-  color: var(--color-teal-400);
-}
-.program-card:nth-child(2) .program-card__list li::before { color: var(--color-coral-400); }
-.program-card:nth-child(3) .program-card__list li::before { color: var(--color-purple-500); }
 
 /* ============================================
    ANIMATION: Team Cards — "Glow Ring"
@@ -502,8 +488,8 @@
 /* ============================================
    ANIMATION: Pricing Cards — "Shimmer"
    ============================================ */
-/* Badge floats above card edge — card must NOT use overflow:hidden,
-   shimmer is clipped by its own border-radius:inherit instead */
+/* Card must NOT use overflow:hidden — the shimmer overlay
+   clips itself via border-radius:inherit */
 .pricing-card::before {
   content: '';
   position: absolute;
@@ -537,27 +523,6 @@
 .pricing-card .btn {
   position: relative;
   z-index: 1;
-}
-
-.pricing-card__popular-badge {
-  position: absolute;
-  top: -14px;
-  left: 50%;
-  transform: translateX(-50%);
-  background: var(--color-coral-400);
-  color: var(--color-text-inverse);
-  padding: 4px 20px;
-  border-radius: 9999px;
-  font-size: 0.8rem;
-  font-weight: var(--weight-bold);
-  white-space: nowrap;
-  animation: badge-pop 2s ease-in-out infinite;
-  z-index: 2;
-}
-
-@keyframes badge-pop {
-  0%, 100% { transform: translateX(-50%) scale(1); }
-  50% { transform: translateX(-50%) scale(1.05); }
 }
 
 /* Pricing features: check marks via CSS, not emoji in HTML */
@@ -705,16 +670,6 @@
 .nav-bar__link:hover::after,
 .nav-bar__link.active::after {
   width: 60%;
-}
-
-/* Footer */
-.footer__social {
-  transition: background 0.2s, transform 0.2s;
-}
-.footer__social:hover {
-  background: var(--color-accent);
-  color: var(--color-text-inverse);
-  transform: scale(1.15) rotate(-5deg);
 }
 
 /* ============================================

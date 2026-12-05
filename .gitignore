@@ -1,0 +1,7 @@
+node_modules/
+dist/
+.vercel/
+.mimosa/
+blender/
+.DS_Store
+*.local

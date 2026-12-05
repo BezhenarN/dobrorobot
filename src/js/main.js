@@ -3,30 +3,41 @@
 // Main JS: active link tracking, scroll animations, form
 // ============================================
 
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ----- Nav logo fallback: emoji if the logo file fails to load ----- */
+(function initNavLogoFallback() {
+  const img = document.querySelector('.nav-bar__logo-default');
+  const emoji = document.querySelector('.nav-bar__logo-emoji');
+  if (!img || !emoji) return;
+  const apply = () => { img.style.display = 'none'; emoji.style.display = 'inline-block'; };
+  img.addEventListener('error', apply);
+  // Этот скрипт — модуль (deferred): ошибка могла произойти до начала прослушки
+  if (img.complete && img.naturalWidth === 0) apply();
+})();
+
 /* ----- Active section tracking (highlight nav links) ----- */
 const allNavLinks = document.querySelectorAll('.nav-bar__link, .mobile-nav__item');
-const sections = [];
-
-allNavLinks.forEach(link => {
-  const href = link.getAttribute('href');
-  // Guard against bare "#" links (logo, footer socials) — querySelector('#') throws
-  if (href && href.length > 1 && href.startsWith('#')) {
-    const section = document.querySelector(href);
-    if (section) sections.push({ el: section, link });
-  }
-});
+// Канонический список в порядке документа: ссылки меню дублируются между
+// десктопным и мобильным меню, а hero — position:fixed (offsetTop всегда 0),
+// поэтому список строим из DOM, а не из ссылок.
+const sections = Array.from(document.querySelectorAll('main > section[id]'));
 
 function highlightActive() {
   const scrollY = window.scrollY + 200;
   let current = null;
 
-  for (const { el } of sections) {
+  for (const el of sections) {
+    // Hero зафиксирован: он «активен», пока первая секция потока не дошла до линии
+    if (el.id === 'hero') { current = 'hero'; continue; }
     if (el.offsetTop <= scrollY) current = el.id;
   }
 
   allNavLinks.forEach(link => {
-    const href = link.getAttribute('href');
-    link.classList.toggle('active', href === '#' + current);
+    const isActive = link.getAttribute('href') === '#' + current;
+    link.classList.toggle('active', isActive);
+    if (isActive) link.setAttribute('aria-current', 'true');
+    else link.removeAttribute('aria-current');
   });
 }
 
@@ -43,7 +54,7 @@ document.querySelectorAll('a[href^="#"]').forEach(anchor => {
     const target = document.querySelector(href);
     if (target) {
       e.preventDefault();
-      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      target.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'start' });
     }
   });
 });
@@ -75,19 +86,13 @@ if (form) {
   form.addEventListener('submit', (e) => {
     e.preventDefault();
 
-    const data = new FormData(form);
-    const obj = {};
-    data.forEach((v, k) => obj[k] = v);
-
-    // Demo: show a confirmation
+    // Demo: show a confirmation (no backend yet — данные никуда не уходят)
     const btn = form.querySelector('button[type="submit"]');
     const originalText = btn.textContent;
     btn.textContent = '✓ Заявка отправлена!';
     btn.disabled = true;
     btn.style.background = 'var(--color-success)';
     btn.style.borderColor = 'var(--color-success)';
-
-    console.log('Form submission:', obj);
 
     // Reset after 3 seconds (demo)
     setTimeout(() => {
@@ -110,9 +115,8 @@ if (form) {
   if (!planet || !heroEl) return;
 
   function draw() {
-    const heroEl = document.querySelector('.hero');
     const scrollY = window.scrollY || 0;
-    const heroH = heroEl ? heroEl.offsetHeight : 1;
+    const heroH = heroEl.offsetHeight || 1;
     const viewportH = window.innerHeight || 1;
     // Planet starts at 3rd third of robot animation (heroProgress ~0.67)
     const heroProgress = scrollY / heroH;
@@ -147,7 +151,6 @@ if (form) {
    ========================================== */
 const hero = document.querySelector('.hero');
 const mascotInner = document.querySelector('.hero__mascot-inner');
-const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 if (hero) {
   /* ---- Entrance: add .is-loaded after first paint ---- */
@@ -168,7 +171,9 @@ if (hero) {
     setTimeout(addLoaded, 900);
     // Stall guard: if the compositor never advances the entrance transition, force final state
     setTimeout(() => {
-      const el = hero.querySelector('[data-hero-enter]');
+      // Логотип лежит вне .hero__content и перехода не имеет — проверяем
+      // первый контентный элемент, который реально анимируется
+      const el = hero.querySelector('.hero__content [data-hero-enter]');
       if (el && getComputedStyle(el).opacity === '0') {
         addSettled();
       }
@@ -189,9 +194,14 @@ if (hero) {
 
     function resize() {
       const rect = hero.getBoundingClientRect();
+      const w = Math.max(1, Math.floor(rect.width));
+      const h = Math.max(1, Math.floor(rect.height));
+      // Пропускаем пустые ресайзы: на iOS показ/скрытие тулбара
+      // вызывает шторм resize-событий при скролле
+      if (w === width && h === height) return;
       dpr = Math.min(window.devicePixelRatio || 1, 2);
-      width = Math.max(1, Math.floor(rect.width));
-      height = Math.max(1, Math.floor(rect.height));
+      width = w;
+      height = h;
       canvas.width = width * dpr;
       canvas.height = height * dpr;
       canvas.style.width = width + 'px';
@@ -255,10 +265,18 @@ if (hero) {
     seed();
     start();
 
+    // Ресайз с дебаунсом через rAF; частицы не пересевает заново —
+    // step() сам зациклит x по краям, а y уплывёт вверх и вернётся в кадр
+    let resizeRaf = null;
+    const handleResize = () => {
+      if (resizeRaf !== null) return;
+      resizeRaf = requestAnimationFrame(() => { resizeRaf = null; resize(); });
+    };
+
     if (typeof ResizeObserver !== 'undefined') {
-      new ResizeObserver(() => { resize(); seed(); }).observe(hero);
+      new ResizeObserver(handleResize).observe(hero);
     } else {
-      window.addEventListener('resize', () => { resize(); seed(); });
+      window.addEventListener('resize', handleResize, { passive: true });
     }
     document.addEventListener('visibilitychange', () => {
       document.hidden ? stop() : start();
@@ -348,7 +366,13 @@ if (hero) {
     const baseTransform = () => (isMobile() ? 'translateX(-50%)' : 'translateY(-50%)');
 
     function loadFrame(idx) {
-      if (cache.has(idx)) return Promise.resolve(cache.get(idx));
+      if (cache.has(idx)) {
+        // Настоящий LRU: переустанавливаем в конец (Map хранит порядок вставки)
+        const img = cache.get(idx);
+        cache.delete(idx);
+        cache.set(idx, img);
+        return Promise.resolve(img);
+      }
       return new Promise((resolve, reject) => {
         const img = new Image();
         img.onload = () => {
@@ -394,7 +418,7 @@ if (hero) {
       const sc = 1 - ease * 0.3;
       const op = Math.max(0, 1 - flightT);
       mascot.style.transform = `${base} translate(${dx}vw, ${dy}vh) rotate(${rot}deg) scale(${sc})`;
-      mascot.style.opacity = '1';
+      mascot.style.opacity = String(op); // затухание по мере подъёма
     }
 
     function draw() {
@@ -422,8 +446,13 @@ if (hero) {
       }
       draw();
     }, { passive: true });
-    // Fallback ticker: catches scroll changes where scroll events are unreliable
-    setInterval(draw, 200);
+    // Fallback ticker: catches scroll changes where scroll events are unreliable.
+    // Стоит на паузе, пока вкладка скрыта — фоновые циклы не жжём.
+    let tickerId = null;
+    const startTicker = () => { if (tickerId === null) tickerId = setInterval(draw, 200); };
+    const stopTicker = () => { if (tickerId !== null) { clearInterval(tickerId); tickerId = null; } };
+    document.addEventListener('visibilitychange', () => { document.hidden ? stopTicker() : startTicker(); });
+    startTicker();
     // Preload the first few frames
     loadFrame(0).then(() => { if (targetIndex() === 0) draw(); }).catch(() => {});
     loadFrame(1).catch(() => {});
@@ -475,12 +504,16 @@ if (hero) {
     });
   }
 
+  // Реальный gap читаем из CSS (1.75rem), а не хардкодим 28px
+  function getGap() {
+    return parseFloat(getComputedStyle(grid).columnGap) || 0;
+  }
+
   function goTo(index) {
     const max = totalGroups() - 1;
     current = Math.max(0, Math.min(index, max));
     const slideWidth = slides[0].offsetWidth;
-    const gap = 28;
-    const offset = current * (slideWidth + gap);
+    const offset = current * (slideWidth + getGap());
     grid.scrollTo({ left: offset, behavior: 'smooth' });
     updateDots();
   }
@@ -491,8 +524,7 @@ if (hero) {
   // Sync on manual scroll
   grid.addEventListener('scroll', () => {
     const slideWidth = slides[0].offsetWidth;
-    const gap = 28;
-    const newIndex = Math.round(grid.scrollLeft / (slideWidth + gap));
+    const newIndex = Math.round(grid.scrollLeft / (slideWidth + getGap()));
     if (newIndex !== current) {
       current = newIndex;
       updateDots();
