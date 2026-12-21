@@ -23,11 +23,13 @@
   --color-teal-500: #3db8b0;
   --color-teal-600: #2e9f97;
   --color-teal-700: #257f79;
+  --color-teal-800: #1b5f5a;          /* активный пункт меню на полупрозрачной пилюле, ≥ 5:1 */
 
   --color-yellow-300: #ffe66d;
   --color-yellow-400: #ffd430;
   --color-yellow-500: #ffc200;
 
+  --color-purple-50: #f4effb;
   --color-purple-400: #966fd6;
   --color-purple-500: #7c53c2;
   --color-purple-600: #6b44b0;
@@ -35,6 +37,11 @@
 
   --color-orange-400: #ff9f43;
   --color-orange-500: #e88a2e;
+
+  --color-amber-50: #fff6d6;
+  --color-amber-600: #c96f12;
+
+  --color-green-50: #e9f7ee;
 
   --color-mint: #a8f0d7;
 
@@ -44,10 +51,13 @@
   --color-surface: #ffffff;
   --color-surface-hover: #f5f0ea;
 
+  --color-space: #0a0a1a;            /* «космос» — фон всего сайта */
+
   --color-text-primary: #1a1a2e;   /* headings, ~18:1 on bg */
   --color-text-body: #3d3d5c;      /* body, ~12:1 on bg */
   --color-text-muted: #6b6b8a;     /* muted, ~6:1 on bg */
   --color-text-tertiary: #8c8caa;  /* ~4.5:1 minimum */
+  --color-text-on-dark-muted: rgba(255, 255, 255, 0.74);  /* приглушённый текст на «космосе», ≥ 7:1 */
 
   --color-text-inverse: #ffffff;
 
@@ -69,10 +79,10 @@
   /* Fonts */
   --font-display: 'Nunito', system-ui, sans-serif;
 
-  /* Heading scale */
-  --h1-size: clamp(2.4rem, 5vw, 3.6rem);
-  --h2-size: clamp(1.8rem, 4vw, 2.6rem);
-  --h3-size: 1.35rem;
+  /* Heading scale — fluid: от телефона к большому монитору без ступеней */
+  --h1-size: clamp(1.6rem, 1.3rem + 1.22vw, 3rem);
+  --h2-size: clamp(1.5rem, 1.05rem + 1.8vw, 2.6rem);
+  --h3-size: clamp(1.15rem, 1.05rem + 0.3vw, 1.35rem);
   --h4-size: 1.1rem;
 
   /* Weight scale */
@@ -115,14 +125,14 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 8px 22px;
+  padding: clamp(0.375rem, 0.3rem + 0.1vw, 0.5rem) clamp(1rem, 0.85rem + 0.3vw, 1.375rem);
   border-radius: 9999px;
-  font-size: 0.75rem;
+  font-size: clamp(0.7rem, 0.66rem + 0.06vw, 0.75rem);
   font-weight: var(--weight-semibold);
   letter-spacing: 0.08em;
   text-transform: uppercase;
   background: linear-gradient(135deg, var(--color-accent-light), var(--color-primary-light));
-  color: var(--color-accent);
+  color: var(--color-coral-600);
   margin-bottom: var(--space-6);
 }
 .section__badge::before {
@@ -138,74 +148,99 @@
   50% { opacity: 0.5; transform: scale(0.8); }
 }
 
+/* Заголовки секций лежат прямо на тёмном «космосе», без подложки —
+   поэтому они светлые (см. .section__header в main.css) */
 .section__title {
   font-size: var(--h2-size);
   font-weight: var(--weight-black);
   line-height: var(--lh-tight);
-  color: var(--color-text-primary);
+  color: var(--color-text-inverse);
   letter-spacing: var(--tracking-tight);
   margin-bottom: var(--space-4);
 }
 
 .section__subtitle {
-  font-size: 1.1rem;
+  font-size: clamp(0.95rem, 0.8rem + 0.5vw, 1.1rem);
   font-weight: var(--weight-regular);
   line-height: var(--lh-relaxed);
-  color: var(--color-text-muted);
+  color: var(--color-text-on-dark-muted);
 }
 
 .hero__title {
   font-size: var(--h1-size);
   font-weight: var(--weight-black);
-  line-height: var(--lh-tight);
-  color: #ffffff;
+  line-height: 1.12;
+  color: var(--color-text-inverse);
   letter-spacing: var(--tracking-tight);
-  margin-bottom: var(--space-6);
+  margin-bottom: clamp(0.75rem, 0.75rem + 0.5vw, 2rem);
   text-shadow: 0 2px 24px rgba(0,0,0,0.6);
 }
 
 .hero__subtitle {
-  font-size: clamp(1rem, 2vw, 1.2rem);
+  font-size: clamp(0.95rem, 0.85rem + 0.3vw, 1.2rem);
   font-weight: var(--weight-regular);
   line-height: var(--lh-relaxed);
   color: rgba(255,255,255,0.85);
-  max-width: 600px;
-  margin: 0 auto var(--space-8);
+  max-width: 34rem;
+  margin: 0;
 }
-@media (min-width: 1024px) {
+/* На телефоне строка абзаца плотнее: текст занимает меньше высоты */
+@media (max-width: 39.98em) {
+  .hero__subtitle { line-height: var(--lh-normal); }
+}
+/* Узкий телефон (<375px): «Детский клуб, где детство» на несколько пикселей
+   шире строки заголовка — чуть плотнее межбуквенный шаг, чтобы заголовок
+   остался в две строки и робот под ним не уменьшался */
+@media (max-width: 23.43em) {
+  .hero__title { letter-spacing: -0.03em; }
+}
+/* Короткий телефон (текст слева от робота, узкая колонка): заголовок
+   и абзац компактнее — раскладка см. main.css */
+@media (max-width: 39.98em) and (max-height: 37.5em) {
+  .hero__title { font-size: clamp(1.35rem, 6.6vw, 1.7rem); }
   .hero__subtitle {
-    margin-left: 0;
-    margin-right: 0;
-    max-width: 520px;
-  }
-  .hero__title {
-    font-size: clamp(2.2rem, 3.2vw, 3rem);
+    font-size: clamp(0.875rem, 3.6vw, 0.95rem);
+    line-height: 1.5;
   }
 }
-@media (max-width: 1440px) {
-  :root {
-    --h1-size: clamp(1.8rem, 2.8vw, 2.4rem);
-  }
+/* Низкий экран (телефон на боку, низкое окно браузера): заголовок и абзац
+   компактнее, чтобы логотип поместился во весь размер (раскладка — main.css) */
+@media (min-width: 40em) and (max-height: 46em), (min-width: 40em) and (min-aspect-ratio: 20/9) {
   .hero__title {
-    font-size: var(--h1-size);
+    font-size: clamp(1.3rem, 7.5svh, 2rem);
+    margin-bottom: 0.5rem;
   }
   .hero__subtitle {
-    max-width: 480px;
-    font-size: clamp(0.9rem, 1.4vw, 1.1rem);
+    font-size: 0.9rem;
+    line-height: 1.5;
+  }
+}
+/* Совсем мало места — телефон на боку: ещё компактнее */
+@media (min-width: 40em) and (max-height: 30em), (min-width: 40em) and (max-width: 47.98em) and (max-height: 44em) {
+  .hero__title {
+    font-size: 1.3rem;
+    margin-bottom: 0.4rem;
+  }
+  .hero__subtitle {
+    font-size: 0.8rem;
+    line-height: 1.45;
   }
 }
 
-/* ===== Hero — cinematic entrance ===== */
-.hero__content [data-hero-enter] {
+/* ===== Hero — cinematic entrance =====
+   Скрывающее состояние — только при включённом JS (класс .js на <html>) */
+.js .hero__content [data-hero-enter],
+.js .hero__actions [data-hero-enter] {
   opacity: 0;
   transform: translateY(26px);
   transition: opacity 0.7s ease, transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
-.hero__content [data-hero-enter].is-title {
+.js .hero__content [data-hero-enter].is-title {
   filter: blur(10px);
   transition: opacity 0.8s ease, transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1), filter 0.8s ease;
 }
-.hero.is-loaded .hero__content [data-hero-enter] {
+.hero.is-loaded .hero__content [data-hero-enter],
+.hero.is-loaded .hero__actions [data-hero-enter] {
   opacity: 1;
   transform: translateY(0);
 }
@@ -214,10 +249,12 @@
 }
 .hero.is-loaded .hero__content [data-hero-enter]:nth-child(1) { transition-delay: 0.1s; }
 .hero.is-loaded .hero__content [data-hero-enter]:nth-child(2) { transition-delay: 0.32s; }
-.hero.is-loaded .hero__content [data-hero-enter]:nth-child(3) { transition-delay: 0.54s; }
+.hero.is-loaded .hero__actions [data-hero-enter] { transition-delay: 0.54s; }
 
-/* Stall guard — force final state when the compositor freezes the entrance */
+/* Stall guard — force final state when the compositor freezes the entrance.
+   Скрытие подсказки при скролле — классом с той же силой (см. ниже) */
 .hero.is-settled .hero__content [data-hero-enter],
+.hero.is-settled .hero__actions [data-hero-enter],
 .hero.is-settled .hero__scroll-hint,
 .hero__mascot-inner.is-settled {
   opacity: 1 !important;
@@ -227,11 +264,18 @@
   animation-delay: 0s !important;
 }
 
-.hero__scroll-hint {
+.js .hero__scroll-hint {
   opacity: 0;
   transition: opacity 0.6s ease 1.2s;
 }
 .hero.is-loaded .hero__scroll-hint { opacity: 1; }
+/* Уходит при скролле (main.js: applyScrollParallax); селектор специфичнее
+   stall-guard, чтобы перекрыть его !important */
+.hero.is-loaded .hero__scroll-hint.is-hidden {
+  opacity: 0 !important;
+  visibility: hidden;
+  transition: opacity 0.4s ease, visibility 0.4s ease;
+}
 .hero__scroll-hint svg { animation: scroll-bob 1.6s ease-in-out infinite; }
 @keyframes scroll-bob {
   0%, 100% { transform: translateY(0); opacity: 1; }
@@ -267,7 +311,7 @@
 }
 
 .program-card__title {
-  font-size: clamp(1.3rem, 2vw, 1.5rem);
+  font-size: clamp(1.25rem, 1.1rem + 0.35vw, 1.5rem);
   margin-bottom: var(--space-2);
 }
 
@@ -277,10 +321,6 @@
   color: var(--color-text-body);
   line-height: var(--lh-relaxed);
   font-weight: var(--weight-regular);
-}
-
-.about__card p,
-.program-card__desc {
   font-size: 0.95rem;
 }
 
@@ -289,7 +329,7 @@
   font-size: 0.8rem;
   font-weight: var(--weight-semibold);
   letter-spacing: 0.06em;
-  color: var(--color-accent);
+  color: var(--color-coral-600);
   margin-bottom: var(--space-3);
   text-transform: uppercase;
 }
@@ -302,9 +342,9 @@
 }
 
 .pricing-card__price {
-  font-size: 2.4rem;
+  font-size: clamp(2rem, 1.8rem + 0.5vw, 2.4rem);
   font-weight: var(--weight-black);
-  color: var(--color-accent);
+  color: var(--color-coral-500);
   margin-bottom: var(--space-1);
   letter-spacing: var(--tracking-tight);
 }
@@ -327,29 +367,39 @@
 }
 
 .contact-form__title {
-  font-size: 1.4rem;
+  font-size: clamp(1.25rem, 1.15rem + 0.25vw, 1.4rem);
   font-weight: var(--weight-bold);
   color: var(--color-text-primary);
   margin-bottom: var(--space-6);
 }
 
+/* Блок контактов — стеклянная плашка на «космосе»: светлый текст.
+   Строки контактов крупные (по просьбе пользователя): значение — плавный
+   размер, на узком планшете меньше, чтобы телефон и email не ушли под форму */
 .contact-item strong {
   font-weight: var(--weight-bold);
-  font-size: 0.9rem;
+  font-size: clamp(1rem, 0.8rem + 0.3vw, 1.15rem);
+  line-height: 1.3;
   letter-spacing: 0.02em;
-  color: var(--color-text-primary);
+  color: var(--color-text-inverse);
 }
 .contact-item p {
   font-weight: var(--weight-medium);
-  font-size: 0.9rem;
-  color: var(--color-text-body);
+  font-size: clamp(1.1rem, 0.3rem + 1.25vw, 1.3rem);
+  line-height: 1.4;
+  color: var(--color-text-on-dark-muted);
+}
+/* Самые узкие телефоны (<360px): в плашке не помещается неразрывный email */
+@media (max-width: 22.43em) {
+  .contact-item p { font-size: 0.95rem; }
 }
 .contact-item a {
-  color: var(--color-teal-600);
+  color: var(--color-teal-200);
   font-weight: var(--weight-semibold);
   transition: color 0.2s;
+  white-space: nowrap;               /* телефон и email не рвутся на узкой плашке */
 }
-.contact-item a:hover { color: var(--color-accent); }
+.contact-item a:hover { color: var(--color-text-inverse); }
 
 .form-group label {
   font-weight: var(--weight-semibold);
@@ -360,16 +410,17 @@
   margin-bottom: 6px;
 }
 
+/* 1rem (16px) в полях: iOS не приближает страницу при фокусе */
 .form-group input,
 .form-group select,
 .form-group textarea {
   font-weight: var(--weight-regular);
-  font-size: 0.95rem;
+  font-size: 1rem;
 }
 
 .pricing-note {
   text-align: center;
-  color: var(--color-text-muted);
+  color: var(--color-text-on-dark-muted);
   font-size: 0.85rem;
   font-weight: var(--weight-medium);
   font-style: italic;
@@ -377,7 +428,7 @@
 
 .mobile-nav__item {
   font-weight: var(--weight-semibold);
-  font-size: 0.7rem;
+  font-size: 0.75rem;
 }
 
 .footer__name {
@@ -388,18 +439,13 @@
 
 .footer__copy {
   font-size: 0.85rem;
-  color: rgba(255,255,255,0.6);
+  color: rgba(255,255,255,0.72);
 }
 
 /* ============================================
    ANIMATION: About Cards — "Rising Bubbles"
    ============================================ */
 .about__card-icon {
-  position: relative;
-  z-index: 1;
-  font-size: 2.4rem;
-  display: block;
-  margin-bottom: var(--space-4);
   animation: icon-bounce 3s ease-in-out infinite;
 }
 .about__card:nth-child(odd) .about__card-icon { animation-delay: 0s; }
@@ -420,7 +466,7 @@
   background: var(--color-bg-secondary);
   font-size: 0.85rem;
   font-weight: var(--weight-semibold);
-  color: var(--color-teal-500);
+  color: var(--color-teal-700);
   margin-bottom: var(--space-4);
   position: relative;
   z-index: 1;
@@ -429,11 +475,11 @@
 
 .program-card:nth-child(2) .program-card__badge {
   background: rgba(255,107,107,0.1);
-  color: var(--color-coral-500);
+  color: var(--color-coral-600);
 }
 .program-card:nth-child(3) .program-card__badge {
   background: rgba(124,83,194,0.1);
-  color: var(--color-purple-600);
+  color: var(--color-purple-700);
 }
 
 @keyframes badge-float {
@@ -604,13 +650,19 @@
 .form-group select,
 .form-group textarea {
   width: 100%;
-  padding: 12px 16px;
+  padding: 0.75rem 1rem;
   border: 2px solid var(--color-border);
   border-radius: var(--radius-sm);
   font-family: var(--font-display);
   transition: border-color 0.2s, box-shadow 0.2s;
   background: var(--color-bg);
   color: var(--color-text-primary);
+}
+
+/* Плейсхолдер — токен muted (≈5:1 на фоне поля; дефолтный серый давал 4.47:1) */
+.form-group ::placeholder {
+  color: var(--color-text-muted);
+  opacity: 1;
 }
 
 .form-group input:focus,
@@ -624,7 +676,7 @@
 .form-note {
   text-align: center;
   font-size: 0.8rem;
-  color: var(--color-text-tertiary);
+  color: var(--color-text-muted);
   margin-top: var(--space-3);
 }
 
@@ -683,49 +735,5 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
-  }
-}
-
-/* ============================================
-   RESPONSIVE
-   ============================================ */
-@media (max-width: 768px) {
-  .section__badge {
-    font-size: 0.7rem;
-    padding: 6px 16px;
-  }
-  .section__title {
-    font-size: clamp(1.5rem, 5vw, 2rem);
-  }
-  .section__subtitle {
-    font-size: 0.95rem;
-  }
-  .hero__title {
-    font-size: clamp(1.6rem, 6vw, 2.2rem);
-  }
-  .hero__subtitle {
-    font-size: 0.95rem;
-    margin-bottom: var(--space-6);
-  }
-  .hero__scroll-hint {
-    display: none;
-  }
-  .hero {
-    padding: 32px 20px 110px;
-  }
-  .hero__grid {
-    gap: 4px;
-  }
-  .hero__mascot {
-    order: -1;
-    margin-top: 0;
-    margin-bottom: 4px;
-  }
-  .about__card h3,
-  .program-card__title {
-    font-size: 1.15rem;
-  }
-  .pricing-card__price {
-    font-size: 2rem;
   }
 }

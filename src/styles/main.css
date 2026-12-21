@@ -27,24 +27,49 @@
 
   --space-md: 1rem;
   --space-lg: 1.5rem;
-  /* Точечные значения под конкретные отступы дизайна (xs/sm/xl удалены как
-     неиспользуемые; порядок по величине намеренно нелинеен) */
-  --space-2xl: 6.25rem;  /* вертикальный padding секций */
-  --space-3xl: 6rem;     /* padding-top hero */
-  --space-4xl: 5.25rem;  /* padding-bottom hero */
 
   --shadow-card: 0 0.125rem 0.25rem rgba(0,0,0,0.04), 0 0.5rem 1.5rem rgba(0,0,0,0.06);
   --shadow-pop:  0 0.25rem 0.5rem rgba(0,0,0,0.06), 0 0.75rem 2.25rem rgba(0,0,0,0.1);
   --shadow-md:   0 0.5rem 1.875rem rgba(0,0,0,0.08);
+
+  /* ----- Fluid-масштаб: одни величины для всех экранов -----
+     Всё, что должно расти вместе с экраном, задано через clamp()
+     от ширины/высоты окна вместо px-ступеней по брейкпоинтам.
+     На узких экранах величины смыкаются к нижней границе, на широких —
+     к верхней, между ними меняются плавно. Значения-потолки равны
+     дизайн-системе (gap 1.75rem, padding карточек 2.5rem 2rem, секции 6.25rem). */
+  --edge: clamp(1rem, 4vw, 2.5rem);                  /* боковое поле: контент, hero и меню выровнены по одной линии */
+  --content-w: 93.75rem;                             /* 1500px — предел ширины контента */
+  --section-pad: clamp(3.75rem, 1.2rem + 5.8vw, 6.25rem);
+  --grid-gap: clamp(1rem, 0.9rem + 1.1vw, 1.75rem);
+  --card-pad-y: clamp(1.5rem, 1rem + 2.6vw, 2.5rem);
+  --card-pad-x: clamp(1.25rem, 0.85rem + 1.6vw, 2rem);
+
+  /* Стеклянная плашка на «космосе»: заголовки секций, контакты, подвал */
+  --glass-bg: rgba(13, 13, 40, 0.5);
+  --glass-border: rgba(255, 255, 255, 0.08);
+
+  /* Первичная кнопка: пара «заливка / текст» с контрастом ≥ 4.5:1 */
+  --btn-primary-bg: var(--color-coral-400);
+  --btn-primary-bg-hover: var(--color-coral-500);
+  --btn-primary-fg: var(--color-text-primary);
 }
 
 /* ----- Reset ----- */
 *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
-html { scroll-behavior: smooth; font-size: 16px; }
+/* Адаптивный корневой шрифт: база 16px на телефонах и планшетах, дальше
+   плавно растёт до 21px — всё в rem масштабируется пропорционально и не
+   выглядит «мелко» на большом мониторе. */
+html {
+  scroll-behavior: smooth;
+  font-size: clamp(16px, 0.42vw + 10.5px, 21px);
+}
 body {
   font-family: 'Nunito', system-ui, sans-serif;
   color: var(--text);
-  background: var(--bg);
+  /* Фон под фикс-фоном совпадает с «космосом»: при оттягивании страницы
+     на телефоне не вспыхивает светлая полоса */
+  background: var(--color-space);
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
 }
@@ -52,11 +77,23 @@ img { max-width: 100%; display: block; }
 a { color: inherit; text-decoration: none; }
 ul { list-style: none; }
 
-/* ----- Container ----- */
+/* ----- Icons: monoline SVG из спрайта (цвет — currentColor) ----- */
+.icon {
+  width: 1.5rem;
+  height: 1.5rem;
+  flex-shrink: 0;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* ----- Container -----
+   Та же ширина и те же поля, что у hero-сетки и строки меню. */
 .container {
-  max-width: 1200px;
+  width: min(100% - 2 * var(--edge), var(--content-w));
   margin: 0 auto;
-  padding: 0 1.5rem;
 }
 
 /* ----- Utilities ----- */
@@ -74,7 +111,7 @@ ul { list-style: none; }
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  padding: 0.875rem 2rem;
+  padding: 0.875rem clamp(1rem, 0.6rem + 1.6vw, 2rem);
   border-radius: 9999px;
   font-family: inherit;
   font-size: 1rem;
@@ -86,14 +123,16 @@ ul { list-style: none; }
 .btn:hover { transform: translateY(-2px); }
 .btn:active { transform: translateY(0); }
 .btn--primary {
-  background: var(--coral);
-  color: var(--white);
-  border-color: var(--coral);
+  /* Фирменный коралл остаётся заливкой; текст — тёмно-синий (6:1, было 2.8:1
+     на белом). Как буквы логотипа: светлая заливка + тёмный контур */
+  background: var(--btn-primary-bg);
+  color: var(--btn-primary-fg);
+  border-color: var(--btn-primary-bg);
 }
 .btn--primary:hover {
-  background: var(--coral-deep);
-  border-color: var(--coral-deep);
-  box-shadow: 0 8px 24px rgba(255,107,107,0.35);
+  background: var(--btn-primary-bg-hover);
+  border-color: var(--btn-primary-bg-hover);
+  box-shadow: 0 0.5rem 1.5rem rgba(255,107,107,0.35);
 }
 .btn--outline {
   background: transparent;
@@ -107,24 +146,23 @@ ul { list-style: none; }
 .btn--full { width: 100%; }
 
 /* ----- Sections ----- */
+/* Фон секций не задаём: за всем сайтом лежит фикс-«космос» hero,
+   а контент секций (z-index 20) плывёт поверх него */
 .section {
-  padding: var(--space-2xl) 0;
+  padding: var(--section-pad) 0;
   position: relative;
-}
-.section--light {
-  background: var(--bg-alt);
-  position: relative;
-  overflow: visible;
 }
 
-/* ----- Element entrance animation (each element fades in on scroll) ----- */
-.section__header,
-.about__card,
-.program-card,
-.team-card,
-.pricing-card {
+/* ----- Element entrance: чистый fade из opacity 0 при скролле -----
+   Скрывающее состояние — только при включённом JS (класс .js на <html>
+   ставит инлайн-скрипт в <head>): без JavaScript контент остаётся видимым */
+.js .section__header,
+.js .about__card,
+.js .program-card,
+.js .team-card,
+.js .pricing-card {
   opacity: 0;
-  transition: opacity 0.7s ease, transform 0.25s, box-shadow 0.25s;
+  transition: opacity 0.4s cubic-bezier(0.45, 0.05, 0.55, 0.95), transform 0.25s, box-shadow 0.25s;
 }
 .section__header.is-visible,
 .about__card.is-visible,
@@ -133,10 +171,13 @@ ul { list-style: none; }
 .pricing-card.is-visible {
   opacity: 1;
 }
+/* Заголовок секции — без подложки: светлый текст лежит прямо на тёмном
+   «космосе» (плашка убрана по просьбе пользователя). Отступ до карточек
+   внизу — прежний: сумма бывших внутренней набивки плашки и её отступа */
 .section__header {
   text-align: center;
-  max-width: 680px;
-  margin: 0 auto 3.75rem;
+  max-width: 49rem;
+  margin: 0 auto clamp(2.75rem, 1.8rem + 3.2vw, 4.75rem);
   position: relative;
   z-index: 20;
 }
@@ -154,14 +195,10 @@ ul { list-style: none; }
   pointer-events: none;
 }
 .nav-bar__wrapper {
-  max-width: 1200px;
+  width: min(100% - 2 * var(--edge), var(--content-w));
   margin: 0 auto;
-  padding: 0 1rem;
   pointer-events: none;
 }
-  @media (min-width: 640px) {
-    .nav-bar__wrapper { padding: 0 1.5rem; }
-  }
 .nav-bar__pill {
   pointer-events: auto;
   position: relative;
@@ -183,14 +220,21 @@ ul { list-style: none; }
 .nav-bar__logo {
   display: flex;
   align-items: center;
-  height: 36px;
+  height: 2.25rem;
   cursor: pointer;
-  transform: translateX(-16px);
+  transform: translateX(-1rem);
   transition: opacity 0.2s;
 }
 .nav-bar__logo:hover { opacity: 0.85; }
-.nav-bar__logo-default { display: block; height: 36px; width: auto; }
-.nav-bar__logo-emoji { display: none; }
+.nav-bar__logo-default { display: block; height: 2.25rem; width: auto; }
+/* Запасной вариант, если файл логотипа не загрузился */
+.nav-bar__logo-fallback {
+  display: none;
+  font-weight: var(--weight-black, 900);
+  font-size: 1.05rem;
+  color: var(--color-text-primary);
+  white-space: nowrap;
+}
 
 .nav-bar__links {
   display: flex;
@@ -202,7 +246,7 @@ ul { list-style: none; }
   font-weight: 600;
   font-size: 0.9rem;
   color: var(--text-light);
-  padding: 0.5rem 0.875rem;
+  padding: 0.5rem clamp(0.5rem, 0.3rem + 0.8vw, 0.875rem);
   border-radius: 9999px;
   transition: color 0.2s, background 0.2s;
   white-space: nowrap;
@@ -225,18 +269,15 @@ ul { list-style: none; }
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 40px;
-  height: 40px;
+  width: 2.5rem;
+  height: 2.5rem;
   border-radius: 50%;
   color: var(--color-text-primary);
   transition: background 0.2s;
 }
+.nav-bar__cta .icon { width: 1.15rem; height: 1.15rem; }
 .nav-bar__cta:hover {
   background: rgba(0,0,0,0.05);
-}
-
-@media (max-width: 768px) {
-  .nav-bar { display: none; }
 }
 
 /* ============================================
@@ -245,17 +286,15 @@ ul { list-style: none; }
 .mobile-nav {
   display: none;
   position: fixed;
-  bottom: 20px;
-  left: 16px;
-  right: 16px;
+  left: var(--edge);
+  right: var(--edge);
+  bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
   z-index: 30;
 }
-@media (max-width: 768px) {
-  .mobile-nav { display: flex; }
-  body { padding-bottom: 5rem; }
-  .hero { padding-bottom: 2.5rem; }
-}
 .mobile-nav__inner {
+  width: 100%;
+  max-width: 30rem;
+  margin: 0 auto;
   display: flex;
   align-items: center;
   justify-content: space-around;
@@ -264,71 +303,101 @@ ul { list-style: none; }
   -webkit-backdrop-filter: blur(20px);
   backdrop-filter: blur(20px);
   box-shadow: var(--shadow-card);
-  padding: 0.625rem 0.75rem;
-  width: 100%;
+  padding: 0.625rem 0.5rem;
   transition: box-shadow 0.3s;
 }
 .mobile-nav__inner:hover {
   box-shadow: var(--shadow-pop);
 }
+/* Кнопки делят пилюлю по содержимому: более длинная подпись получает больше
+   места и не наезжает на соседей. Подпись 12px (минимум читаемости) и темнее
+   muted: пилюля полупрозрачная, под ней тёмный «космос», приглушённый тон
+   давал 4.2:1 */
 .mobile-nav__item {
+  flex: 1 1 auto;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 0.125rem;
-  padding: 0.375rem 0.875rem;
+  padding: 0.5rem 0;
   border-radius: 9999px;
-  color: var(--text-light);
+  color: var(--text);
   transition: color 0.2s, background 0.2s, transform 0.15s;
   white-space: nowrap;
 }
+.mobile-nav__item .icon { width: 1.375rem; height: 1.375rem; }
 .mobile-nav__item:hover {
   background: rgba(0,0,0,0.04);
 }
 .mobile-nav__item.active {
-  color: var(--color-teal-500);
-  background: rgba(78, 205, 196, 0.1);
+  color: var(--color-teal-800);
+  background: rgba(78, 205, 196, 0.16);
 }
 .mobile-nav__item:active {
   transform: scale(0.94);
 }
-.mobile-nav__item svg {
-  width: 20px;
-  height: 20px;
+@media (max-width: 47.98em) {
+  .nav-bar { display: none; }
+  .mobile-nav { display: block; }
+  body { padding-bottom: calc(6rem + env(safe-area-inset-bottom, 0px)); }
 }
 
 /* ============================================
    HERO — Layout only
    ============================================ */
 .hero {
-  position: fixed;
-  inset: 0;
+  /* Отступы hero — доля высоты экрана: на телефоне снизу плавающее меню,
+     от него и считаем; на десктопе сверху пилюля-меню */
+  --hero-pt: clamp(1rem, 5svh, 5.25rem);
+  --hero-pb: calc(6.25rem + 2svh + env(safe-area-inset-bottom, 0px));
+  /* ≈ √(ширина · высота) экрана — среднее геометрическое сторон. Если размер
+     элемента пропорционален этой величине, его ПЛОЩАДЬ — одна и та же доля
+     площади экрана при любом соотношении сторон. CSS не умеет извлекать корень
+     из длин, поэтому √(W·H) ≈ min + 0.42·(max − min): точнее 2,5% для форматов
+     от 1:1 до 21:9. От этой же величины заданы логотип и робот */
+  --screen-g: calc(min(100vw, 100svh) + 0.42 * (max(100vw, 100svh) - min(100vw, 100svh)));
+  /* Размер робота «от площади экрана» — та же доля, что у логотипа (кадр
+     560×752). Коэффициент 0.479 подобран так, чтобы на 1440×900 робот остался
+     прежним — 540px. Потолки: не шире 45% ширины контента (иначе на узких
+     экранах кадр заходит на текст) и не выше 76% экрана. Это базовая величина:
+     от неё отталкиваются раскладки (уменьшает робота только телефон на боку),
+     а сам логотип от неё не зависит — иначе получается цикл */
+  --mascot-base-h: min(calc(0.479 * var(--screen-g)), calc(var(--grid-w) * 0.6043), 76svh);
+  --mascot-base-w: calc(var(--mascot-base-h) * 0.7447);
+  /* Ширина логотипа: видимая часть — та же доля площади экрана, что у робота
+     (кадр logo.webp 1725×765 обрезан по рисунку с полями 25px ≈ 1.5%).
+     Коэффициент 0.5466 = видимая ширина 0.531·--screen-g, как у прежней
+     картинки. Потолки: не шире 67.1% экрана (видимая часть — 65% ширины
+     телефона, как раньше) и не больше нативной ширины */
+  --logo-w: min(calc(0.5466 * var(--screen-g)), 67.1vw, 1725px);
+  /* Ширина сцены (сетки hero) — потолок ширины робота считается от неё */
+  --grid-w: min(100vw - 2 * var(--edge), var(--content-w));
+  /* Отступ сетки от края экрана: поле --edge, а на экранах шире --content-w —
+     центрирующие поля (широким раскладкам нужен общий отступ текста и робота) */
+  --grid-margin: max(var(--edge), calc((100vw - var(--content-w)) / 2));
+  /* Без JS hero — обычный блок в потоке; fixed-хореографию (гашение текста
+     при скролле) ведёт main.js, поэтому fixed только при .js */
+  position: relative;
+  height: 100vh;
+  height: 100svh;
   z-index: 10;
   background: linear-gradient(180deg, #0a0a1a 0%, #0d1033 30%, #12144a 60%, #1a1a3e 100%);
-  min-height: 100vh;
   display: flex;
   flex-direction: column;
   overflow: hidden;
   isolation: isolate;
-  padding: var(--space-3xl) 1.5rem var(--space-4xl);
+  padding: var(--hero-pt) 0 var(--hero-pb);
 }
-.hero__grid {
-  position: relative;
-  z-index: 2;
-  width: 100%;
-  max-width: 1100px;
-  margin: 0 auto;
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 0.5rem;
-  flex: 1;
-  align-content: flex-start;
+.js .hero {
+  position: fixed;
+  inset: 0;
+  height: auto;
 }
-@media (min-width: 1024px) {
-  .hero { padding: var(--space-3xl) 2rem var(--space-4xl); }
-  .hero__grid {
-    align-items: center;
+@media (min-width: 48em) {
+  .hero {
+    --hero-pt: clamp(5.25rem, 11svh, 6rem);   /* под меню; сверху не больше 6rem — под логотипом нужно место роботу */
+    --hero-pb: clamp(4rem, 7svh, 8rem);   /* под подсказкой «Листайте» */
   }
 }
 .hero__canvas,
@@ -386,65 +455,91 @@ ul { list-style: none; }
   left: 55%;
   animation: aurora-drift-3 11s ease-in-out infinite alternate;
 }
+
+/* Сцена hero — одна сетка для всех экранов: логотип → текст → кнопка → робот.
+   Логотип и робот занимают одну и ту же долю площади экрана на любом размере
+   (размеры заданы от окна через --screen-g, см. .hero). Три раскладки:
+   — телефон: всё в столбец, робот занимает остаток высоты;
+   — короткий телефон (max-height: 37.5em): текст слева, робот справа;
+   — от 40em: логотип над текстом, текст слева, робот справа. */
+.hero__grid {
+  position: relative;
+  z-index: 2;
+  width: min(100% - 2 * var(--edge), var(--content-w));
+  margin: 0 auto;
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto auto auto minmax(0, 1fr);
+  grid-template-areas:
+    "logo"
+    "content"
+    "actions"
+    "mascot";
+  row-gap: clamp(0.5rem, 1.2vw + 0.5svh, 2rem);
+}
+.hero__logo {
+  grid-area: logo;
+  justify-self: center;
+  width: var(--logo-w);
+  max-width: 100%;
+  height: auto;
+  filter: drop-shadow(0 4px 24px rgba(0,0,0,0.15));
+  will-change: transform, opacity;
+}
 .hero__content {
+  grid-area: content;
   position: relative;
   z-index: 2;
   display: flex;
   flex-direction: column;
   align-items: center;
   text-align: center;
+  justify-self: center;
+  width: 100%;
+  max-width: 30rem;
   will-change: transform, opacity;
 }
-/* .hero__logo — это сам <img> (не обёртка div), поэтому размеры задаём прямо ему */
-.hero__logo {
-  width: 70vw;
-  max-width: 700px;
-  height: auto;
-  margin: 0 auto 6.25rem;
-  filter: drop-shadow(0 4px 24px rgba(0,0,0,0.15));
+.hero__actions {
+  grid-area: actions;
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+  margin-top: clamp(0.5rem, 0.4rem + 0.6vw, 1.25rem);
+  will-change: transform, opacity;
 }
-@media (max-width: 1440px) {
-  .hero__grid { max-width: 960px; }
-  .hero__logo { width: 75vw; max-width: 600px; }
-  .hero__mascot { width: min(30vw, 400px); }
-  .hero__content { max-width: 440px; }
-}
-@media (max-width: 1024px) {
-  .hero__logo { width: 80vw; max-width: 480px; }
-  .hero__mascot { width: min(32vw, 380px); }
-  .hero__content { max-width: 400px; }
-}
-@media (max-width: 768px) {
-  .hero__logo { width: 90vw; max-width: 100%; }
-}
-@media (min-width: 1024px) {
-  .hero__content {
-    align-items: flex-start;
-    text-align: left;
-    max-width: 480px;
-  }
-  .hero__subtitle { margin-left: 0; margin-right: 0; }
-}
+.hero__cta { white-space: nowrap; }
 
-/* Hero mascot — fixed, highest z-index, closer to center */
+/* Робот: элемент сетки, поэтому его размер — остаток высоты экрана
+   (на телефоне) и постоянная доля площади окна (на планшете и десктопе), а не фикс. px */
 .hero__mascot {
-  position: fixed;
-  right: max(0px, (100vw - 1200px) / 2);
-  top: 58%;
-  transform: translateY(-50%);
-  width: min(28vw, 440px);
-  aspect-ratio: 560 / 752;
-  z-index: 40;
+  grid-area: mascot;
+  position: relative;
+  z-index: 3;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  min-width: 0;
+  min-height: 0;
+  padding-top: 0.5rem;
   pointer-events: none;
   will-change: transform, opacity;
 }
 .hero__mascot-inner {
   position: relative;
-  width: 100%;
-  height: 100%;
   display: flex;
   align-items: center;
   justify-content: center;
+  height: 100%;
+  max-height: 44.7svh;                /* телефон: робот занимает место, оставшееся под текстом, но не выше 45% экрана */
+  aspect-ratio: 560 / 752;
+  max-width: 100%;
+}
+.js .hero__mascot-inner {
   opacity: 0;
   transform: translateX(56px) scale(0.92);
   filter: blur(8px);
@@ -454,20 +549,6 @@ ul { list-style: none; }
   opacity: 1;
   transform: none;
   filter: blur(0);
-}
-@media (max-width: 768px) {
-  .hero {
-    padding-bottom: 15rem;
-  }
-  .hero__mascot {
-    position: absolute;
-    right: auto;
-    left: 50%;
-    top: auto;
-    bottom: 5rem;
-    width: min(50vw, 180px);
-    transform: translateX(-50%);
-  }
 }
 .hero__mascot-glow {
   position: absolute;
@@ -489,43 +570,233 @@ ul { list-style: none; }
 .hero__mascot-canvas {
   position: relative;
   z-index: 1;
+  display: block;
   width: 100%;
   height: 100%;
+  object-fit: contain;                /* кадр 560×752 никогда не растягивается */
   filter: drop-shadow(0 24px 48px rgba(26, 26, 46, 0.28));
   animation: mascot-float 2.7s ease-in-out infinite;
 }
 @keyframes mascot-float {
   0%, 100% { transform: translateY(0) rotate(0deg); }
-  50% { transform: translateY(-18px) rotate(-1.2deg); }
-}
-.hero__actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem;
-  justify-content: center;
-}
-@media (min-width: 1024px) {
-  .hero__actions { justify-content: flex-start; }
+  50% { transform: translateY(-3.5%) rotate(-1.2deg); }
 }
 .hero__scroll-hint {
   position: absolute;
   left: 50%;
-  bottom: 26px;
+  bottom: 1.625rem;
   transform: translateX(-50%);
   z-index: 2;
-  display: flex;
+  display: none;
   flex-direction: column;
   align-items: center;
   gap: 0.25rem;
-  color: var(--color-text-muted);
+  color: var(--color-text-on-dark-muted);
   font-size: 0.6875rem;
   font-weight: 700;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   transition: opacity 0.4s;
 }
+@media (min-width: 40em) {
+  .hero__scroll-hint { display: flex; }
+}
 
-.hero-spacer {
+/* Короткий телефон: в столбец не помещается — текст слева, робот справа,
+   кнопка на всю ширину снизу (та же схема, что на десктопе) */
+@media (max-width: 39.98em) and (max-height: 37.5em) {
+  .hero__grid {
+    grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+    grid-template-rows: minmax(0, auto) auto auto;
+    grid-template-areas:
+      "logo    logo"
+      "content mascot"
+      "actions actions";
+    column-gap: 0.75rem;
+    align-items: center;
+    align-content: center;
+  }
+  /* Логотип — во весь --logo-w (это 67% ширины экрана), а по высоте сколько
+     остаётся над текстом: строка minmax(0, auto) отдаёт ему свободное место */
+  .hero__logo {
+    width: auto;
+    height: 100%;
+    max-width: var(--logo-w);
+    object-fit: contain;
+  }
+  .hero__content {
+    align-items: flex-start;
+    text-align: left;
+    justify-self: stretch;
+    width: auto;
+    max-width: none;
+  }
+  /* Типографика компактного режима — в design.css (грузится позже) */
+  .hero__mascot {
+    align-items: center;
+    padding-top: 0;
+  }
+}
+
+/* Широкий экран: логотип по центру экрана над всей сценой, ниже — текст с
+   кнопкой слева и робот справа. Текст и робот стоят как можно ближе к центру,
+   а отступ от краёв экрана до них одинаковый (--side): текст начинается на
+   этой линии, видимый правый край робота стоит на ней же.
+   Робот — базового размера (та же доля площади экрана, что и логотип), его
+   центр на 58% высоты экрана. Между правым краем колонки текста и кончиком
+   ракеты (самая левая точка робота — 0.813 ширины кадра от его правого
+   края) остаётся 4rem, остальная свободная ширина делится поровну между
+   двумя краями; если так не влезает — отступ не меньше поля сетки.
+   Робот заходит на правый нижний угол логотипа (ракета перекрывает его
+   декор — кольцо и планету): по просьбе пользователя это допустимо, робот
+   рисуется поверх логотипа. Та же формула работает и в низкой раскладке
+   ниже, где робот стоит в рост рядом с логотипом.
+   Строки: логотип берёт свою целевую высоту, а если над текстом места мало —
+   столько, сколько осталось (minmax(0, auto)); пустые строки 1fr сверху и
+   снизу центрируют текст по вертикали */
+@media (min-width: 40em) {
+  .hero {
+    /* Ширина блока текста: колонка сетки 1.25fr, но не шире 36rem */
+    --text-col: min(36rem, calc((min(100vw - 2 * var(--edge), var(--content-w)) - 1.5rem) * 1.25 / 2.25));
+    /* Робот базового размера (телефон на боку ниже уменьшает его по высоте —
+       --side пересчитывается сам, поэтому здесь --mascot-w, а не base) */
+    --mascot-h: var(--mascot-base-h);
+    --mascot-w: calc(var(--mascot-h) * 0.7447);
+    /* Общий отступ от края экрана до текста и до видимого края робота */
+    --side: max(
+      var(--grid-margin),
+      calc((100vw - var(--text-col) - 4rem - 0.813 * var(--mascot-w)) / 2)
+    );
+    --text-inset: calc(var(--side) - var(--grid-margin));
+  }
+  /* Сетка без позиционирования: позиционированные дети (робот) считают
+     координаты от .hero, то есть от краёв экрана */
+  .hero__grid {
+    position: static;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    grid-template-rows: minmax(0, auto) minmax(0, 1fr) auto auto minmax(0, 1.35fr);
+    grid-template-areas:
+      "logo    logo"
+      ".       ."
+      "content ."
+      "actions ."
+      ".       .";
+    column-gap: 1.5rem;
+    row-gap: 0.25rem;
+    align-items: start;
+  }
+  /* Высота — из строки сетки (целевая = ширина --logo-w в пропорции кадра
+     1725×765), ширина — по пропорции картинки; max-width не даёт перерасти
+     --logo-w, object-fit держит пропорции и в этом случае. z-index — как у
+     текста: слой частиц (z-index 1) остаётся за логотипом */
+  .hero__logo {
+    --logo-gap: clamp(1.5rem, 4svh, 4rem);
+    position: relative;
+    z-index: 2;
+    width: auto;
+    height: calc(100% - var(--logo-gap));
+    max-width: var(--logo-w);
+    margin-bottom: var(--logo-gap);
+    object-fit: contain;
+  }
+  .hero__content {
+    margin-left: var(--text-inset);
+    align-items: flex-start;
+    text-align: left;
+    justify-self: start;
+    width: var(--text-col);              /* явная ширина: сдвиг к центру не сужает текст */
+    max-width: none;
+  }
+  .hero__actions {
+    justify-content: flex-start;
+    margin-left: var(--text-inset);
+    margin-top: clamp(1rem, 0.8rem + 0.7vw, 1.75rem);
+  }
+  /* Положение робота (координаты от краёв экрана). grid-area: auto — иначе
+     содержащим блоком всё равно станет ячейка сетки */
+  .hero__mascot {
+    grid-area: auto;
+    position: absolute;
+    align-items: center;
+    padding-top: 0;
+    /* Центр робота — на 58% высоты экрана */
+    top: calc(58svh - var(--mascot-h) / 2);
+    /* Видимый правый край робота (тело — 92% ширины кадра) — на линии отступа --side */
+    right: calc(var(--side) - 0.08 * var(--mascot-w));
+    width: var(--mascot-w);
+    height: var(--mascot-h);
+  }
+  .hero__mascot-inner {
+    max-height: none;
+  }
+}
+
+/* Низкий экран (телефон на боку, низкое окно браузера) — два условия, общая
+   раскладка: высота ≤ 46em (граница 46em, а не 44em: при 705–740px и ширине
+   1440–1600 логотип «широкой» раскладки сжимался бы до 84–98%), либо экран
+   заметно шире высоты (aspect ≥ 20/9):
+   на очень широких экранах крупный текст съедает высоту, и логотипу в
+   «широкой» раскладке не хватает места. Здесь сцена сжимается по высоте —
+   логотип занимает место, оставшееся над текстом.
+   Отступ под верхнее меню экономится только там, где оно есть (от 48em);
+   уже 48em внизу плавающее меню, и нижний отступ остаётся «телефонным»,
+   чтобы кнопка была видна */
+@media (min-width: 40em) and (max-height: 46em), (min-width: 40em) and (min-aspect-ratio: 20/9) {
+  .hero__logo { --logo-gap: 1rem; }
+  .hero__actions { margin-top: 0.75rem; }
+}
+@media (min-width: 48em) and (max-height: 46em), (min-width: 48em) and (min-aspect-ratio: 20/9) {
+  .hero {
+    --hero-pt: 5rem;
+    --hero-pb: clamp(1rem, 9.5svh, 4rem);
+  }
+}
+/* Совсем низкий экран (≤ 30em — телефон на боку): всё компактнее */
+@media (min-width: 40em) and (max-height: 30em) {
+  .hero__grid { row-gap: 0.25rem; }
+  .hero__logo { --logo-gap: 0.5rem; }
+  .hero__actions { margin-top: 0.5rem; }
+  .hero__cta {
+    padding-top: 0.7rem;
+    padding-bottom: 0.7rem;
+  }
+}
+@media (min-width: 48em) and (max-height: 30em) {
+  .nav-bar { padding-top: 0.5rem; }
+  .nav-bar__pill { padding: 0.35rem 1.25rem; }
+  .nav-bar__logo,
+  .nav-bar__logo-default { height: 2rem; }
+  .nav-bar__cta {
+    width: 2.25rem;
+    height: 2.25rem;
+  }
+  .hero {
+    --hero-pt: 3.75rem;               /* под компактным меню */
+    --hero-pb: calc(1rem + env(safe-area-inset-bottom, 0px));
+  }
+}
+/* Подсказка «Листайте» помещается только когда снизу есть запас */
+@media (min-width: 40em) and (max-height: 30em) {
+  .hero__scroll-hint { display: none; }
+}
+/* Телефон на боку уже 48em: внизу плавающее меню, мест мало. Робот целиком
+   вписан в пространство над меню (по центру него); отступ --side при этом
+   пересчитывается под меньшего робота */
+@media (min-width: 40em) and (max-width: 47.98em) and (max-height: 44em) {
+  .hero {
+    --hero-pt: 0.5rem;
+    --mascot-h: min(
+      var(--mascot-base-h),
+      calc(100svh - var(--hero-pt) - var(--hero-pb) - 1.5rem)
+    );
+  }
+  .hero__mascot {
+    top: calc((100svh - var(--hero-pt) - var(--hero-pb) - var(--mascot-h)) / 2 + var(--hero-pt));
+  }
+}
+
+/* Распорка под fixed-hero — только при JS (без JS hero стоит в потоке сам) */
+.js .hero-spacer {
   height: 100vh;
   height: 100dvh;
 }
@@ -533,93 +804,94 @@ ul { list-style: none; }
 /* ============================================
    ABOUT — Layout only
    ============================================ */
-.about__grid {
+/* Сетки: 1 колонка на телефоне, 2 — от 40em, 3 (about) / 4 (программы,
+   команда) — от 80em, чтобы четыре карточки не оставляли «сироту» */
+.about__grid,
+.programs__grid,
+.team__grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-  gap: 1.5rem;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--grid-gap);
   position: relative;
   z-index: 20;
 }
-.about__card {
-  position: relative;
-  overflow: hidden;
-  background: var(--white);
-  border-radius: var(--radius-md);
-  padding: 2.5rem 2rem;
-  box-shadow: var(--shadow-card);
-  transition: opacity 0.7s ease, transform 0.25s, box-shadow 0.25s;
+@media (min-width: 40em) {
+  .about__grid,
+  .programs__grid,
+  .team__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
-.about__card:hover {
-  transform: translateY(-4px);
-  box-shadow: var(--shadow-pop);
-}
-.about__card-icon {
-  position: relative;
-  z-index: 1;
-  font-size: 2.4rem;
-  display: block;
-  margin-bottom: 1rem;
+@media (min-width: 80em) {
+  .about__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .programs__grid,
+  .team__grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 
-/* ============================================
-   PROGRAMS — Layout only
-   ============================================ */
-.programs__grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-  gap: 1.75rem;
+.about__card,
+.program-card,
+.team-card,
+.pricing-card {
   position: relative;
-  z-index: 20;
-}
-.program-card {
-  position: relative;
-  overflow: hidden;
   background: var(--white);
   border-radius: var(--radius-md);
-  padding: 2.5rem 2rem;
+  padding: var(--card-pad-y) var(--card-pad-x);
   box-shadow: var(--shadow-card);
-  transition: opacity 0.7s ease, transform 0.25s, box-shadow 0.25s;
+}
+.about__card,
+.program-card { overflow: hidden; }
+.about__card:hover,
+.team-card:hover,
+.pricing-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-pop);
 }
 .program-card:hover {
   transform: translateY(-6px);
   box-shadow: var(--shadow-pop);
 }
-/* Бейдж программ — в design.css (типографика + анимация) */
+/* Иконка-плашка: цвет пары (фон/значок) задаёт карточка по порядку */
+.about__card-icon {
+  display: grid;
+  place-items: center;
+  width: 3.25rem;
+  height: 3.25rem;
+  border-radius: 50%;
+  margin-bottom: 1.25rem;
+  background: var(--icon-bg);
+  color: var(--icon-fg);
+}
+.about__card-icon .icon { width: 1.75rem; height: 1.75rem; }
+.about__card:nth-child(1) { --icon-bg: var(--color-teal-50);    --icon-fg: var(--color-teal-700); }
+.about__card:nth-child(2) { --icon-bg: var(--color-amber-50);   --icon-fg: var(--color-amber-600); }
+.about__card:nth-child(3) { --icon-bg: var(--color-purple-50);  --icon-fg: var(--color-purple-600); }
+.about__card:nth-child(4) { --icon-bg: var(--color-coral-50);   --icon-fg: var(--color-coral-600); }
+.about__card:nth-child(5) { --icon-bg: var(--color-green-50);   --icon-fg: var(--color-success); }
+.about__card:nth-child(6) { --icon-bg: var(--color-purple-50);  --icon-fg: var(--color-purple-600); }
+
+/* ============================================
+   PROGRAMS — Layout only
+   ============================================ */
+/* Карточка — см. общий блок выше; бейдж программ — в design.css */
 
 /* ============================================
    TEAM — Layout only
    ============================================ */
-.team__grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-  gap: 1.75rem;
-  position: relative;
-  z-index: 20;
-}
 .team-card {
-  position: relative;
-  overflow: visible;
   text-align: center;
-  padding: 2.25rem 1.75rem;
-  background: var(--white);
-  border-radius: var(--radius-md);
-  box-shadow: var(--shadow-card);
-  transition: opacity 0.7s ease, transform 0.25s, box-shadow 0.25s;
-}
-.team-card:hover {
-  transform: translateY(-4px);
-  box-shadow: var(--shadow-pop);
 }
 .team-card__photo {
   position: relative;
-  width: 100px;
-  height: 100px;
+  width: clamp(4.75rem, 3.5rem + 3vw, 6.25rem);
+  aspect-ratio: 1;
   border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  display: grid;
+  place-items: center;
   margin: 0 auto var(--space-md);
-  font-size: 2.8rem;
+  color: rgba(255, 255, 255, 0.92);
+}
+.team-card__photo .icon {
+  width: 54%;
+  height: 54%;
+  stroke-width: 1.5;
 }
 
 /* ============================================
@@ -632,81 +904,90 @@ ul { list-style: none; }
 }
 .pricing__grid {
   display: flex;
-  gap: 1.75rem;
+  gap: var(--grid-gap);
   overflow-x: auto;
   scroll-snap-type: x mandatory;
   -webkit-overflow-scrolling: touch;
   scrollbar-width: none;
-  padding: 4px 2px 20px;
+  padding: 0.25rem 0.125rem 1.25rem;
 }
 .pricing__grid::-webkit-scrollbar {
   display: none;
 }
+/* 1 карточка на телефоне, 2 — от 40em, 3 — от 64em (main.js: calcPerView) */
 .pricing__slide {
-  flex: 0 0 calc(33.333% - 1.75rem);
+  flex: 0 0 min(86%, 22rem);
   scroll-snap-align: start;
-  min-width: 280px;
+  min-width: 0;
+}
+@media (min-width: 40em) {
+  .pricing__slide { flex-basis: calc((100% - var(--grid-gap)) / 2); }
+}
+@media (min-width: 64em) {
+  .pricing__slide { flex-basis: calc((100% - 2 * var(--grid-gap)) / 3); }
 }
 .pricing-controls {
   display: flex;
   justify-content: center;
   gap: 0.75rem;
-  margin-top: 4px;
+  margin-top: 0.25rem;
 }
 .pricing-controls__btn {
-  width: 44px;
-  height: 44px;
+  width: 2.75rem;
+  height: 2.75rem;
   border-radius: 50%;
-  border: 2px solid var(--teal-deep);
-  background: transparent;
-  color: var(--teal-deep);
-  font-size: 1.2rem;
+  border: 2px solid var(--teal);
+  background: rgba(13, 13, 40, 0.5);
+  color: var(--teal);
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
   transition: background 0.2s, color 0.2s;
 }
+.pricing-controls__btn .icon { width: 1.1rem; height: 1.1rem; }
 .pricing-controls__btn:hover {
-  background: var(--teal-deep);
+  background: var(--teal);
   color: var(--white);
 }
 .pricing-dots {
   display: flex;
   justify-content: center;
-  gap: 0.5rem;
-  margin-top: 12px;
+  gap: 0.25rem;
+  margin-top: 0.5rem;
 }
+/* Точка-индикатор: сама точка 0.5rem, зона нажатия — вся кнопка 2.25×2.75rem */
 .pricing-dots__dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: rgba(0,0,0,0.15);
+  position: relative;
+  width: 2.25rem;
+  height: 2.75rem;
   border: none;
+  background: none;
   cursor: pointer;
-  transition: background 0.2s, transform 0.2s;
 }
-.pricing-dots__dot.is-active {
-  background: var(--teal-deep);
-  transform: scale(1.3);
+.pricing-dots__dot::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.3);
+  transition: background 0.2s, scale 0.2s;
+}
+.pricing-dots__dot.is-active::before {
+  background: var(--teal);
+  scale: 1.3;
 }
 /* NOTE: no overflow:hidden here — the shimmer overlay clips itself
    via border-radius:inherit */
 .pricing-card {
-  position: relative;
-  background: var(--white);
-  border-radius: var(--radius-md);
-  padding: 2.75rem 2.25rem;
-  box-shadow: var(--shadow-card);
   text-align: center;
-  transition: opacity 0.7s ease, transform 0.25s, box-shadow 0.25s;
   display: flex;
   flex-direction: column;
   height: 100%;
-}
-.pricing-card:hover {
-  transform: translateY(-4px);
-  box-shadow: var(--shadow-pop);
 }
 .pricing-card .btn {
   margin-top: auto;
@@ -715,27 +996,76 @@ ul { list-style: none; }
 /* ============================================
    CONTACTS — Layout only
    ============================================ */
+/* Контакты — две подложки «одна из-под другой»: тёмная стеклянная плашка
+   (адрес, телефон, режим работы) — задний слой, белая карточка формы —
+   передний, она заходит на плашку.
+   Телефон (<48em): плашка уже карточки и прячется под её низ;
+   от 48em — плашка и карточка стоят в одной строке сетки одной высоты
+   (верх и низ на одной линии), карточка формы заходит на плашку справа */
 .contacts__grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 3rem;
-  align-items: start;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+  align-items: stretch;
   position: relative;
   z-index: 20;
-  background: linear-gradient(135deg, rgba(78, 205, 196, 0.12), rgba(124, 83, 194, 0.12));
-  border-radius: var(--radius-lg);
-  padding: 3rem;
-  border: 1px solid rgba(0, 0, 0, 0.04);
+  /* Насколько карточка формы заходит на плашку (от 48em — справа) и насколько
+     плашка выступает из-под её низа на телефоне */
+  --contact-overlap: clamp(2rem, 1.25rem + 2.5vw, 6rem);
+  --contact-lip: clamp(1.25rem, 1rem + 0.8vw, 2rem);
+  --contact-tuck: 1.25rem;
+}
+.contacts__info {
+  position: relative;
+  z-index: 1;
+  /* Диаметр круглой иконки строки контакта (узкий планшет — компактнее) */
+  --contact-icon: clamp(2.75rem, 1rem + 2.4vw, 4rem);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: clamp(1.5rem, 1.25rem + 1.2vw, 2.5rem);
+  margin: 0 var(--contact-tuck);
+  /* Снизу запас под заход карточки — текст остаётся на видимой части */
+  padding: var(--card-pad-y) var(--card-pad-x) calc(var(--card-pad-y) + var(--contact-lip));
+  border-radius: var(--radius-md);
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+}
+@media (min-width: 48em) {
+  /* Две равные половины: видимая часть плашки и карточка формы одной ширины
+     (по 50%), стык — на середине. Карточка заходит на плашку на
+     --contact-overlap отрицательным полем — от этого она шире своей колонки
+     на весь заход, поэтому колонка карточки = 50% − заход */
+  .contacts__grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, calc(50% - var(--contact-overlap)));
+  }
+  /* Плашка и карточка — одна строка сетки, align-items: stretch держит их
+     одной высоты: верх и низ на одной линии. Справа у плашки запас под заход
+     карточки */
+  .contacts__info {
+    margin: 0;
+    padding-right: calc(var(--card-pad-x) + var(--contact-overlap));
+    padding-bottom: var(--card-pad-y);
+  }
 }
 .contact-item {
   display: flex;
-  gap: 1rem;
-  margin-bottom: 1.75rem;
+  align-items: center;
+  gap: clamp(1rem, 0.75rem + 0.6vw, 1.5rem);
 }
 .contact-item__icon {
-  font-size: 1.8rem;
   flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: var(--contact-icon);
+  height: var(--contact-icon);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--color-teal-200);
 }
+.contact-item__icon .icon { width: 49%; height: 49%; }
 /* Типографика strong/p/a — в design.css (там определены токены) */
 .contact-item strong {
   display: block;
@@ -743,10 +1073,22 @@ ul { list-style: none; }
 }
 
 .contact-form {
+  position: relative;
+  z-index: 2;
+  margin-top: calc(-1 * var(--contact-lip));
   background: var(--white);
   border-radius: var(--radius-md);
-  padding: 2.75rem 2.5rem;
-  box-shadow: var(--shadow-pop);
+  padding: var(--card-pad-y) clamp(1.25rem, 0.85rem + 1.6vw, 2.5rem);
+  /* Тень на плашку — глубина «карточка над подложкой» */
+  box-shadow: var(--shadow-pop), -1rem 0.75rem 2.25rem rgba(4, 4, 18, 0.4);
+}
+/* От 48em карточка заходит на плашку справа, не выступая за строку сетки
+   (после базового правила — иначе его margin-top телефонной раскладки
+   перебивает верхнее поле) */
+@media (min-width: 48em) {
+  .contact-form {
+    margin: 0 0 0 calc(-1 * var(--contact-overlap));
+  }
 }
 /* Формы (label, input/select/textarea, focus, form-note) — в design.css */
 
@@ -754,11 +1096,14 @@ ul { list-style: none; }
    FOOTER — Layout only
    ============================================ */
 .footer {
-  background: var(--color-text-primary);
-  color: rgba(255,255,255,0.7);
-  padding: 3rem 0;
   position: relative;
   z-index: 20;
+  padding: clamp(2rem, 1.5rem + 1.5vw, 3rem) 0;
+  background: rgba(10, 10, 26, 0.72);
+  border-top: 1px solid var(--glass-border);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+  color: rgba(255, 255, 255, 0.72);
 }
 .footer__inner {
   display: flex;
@@ -770,9 +1115,9 @@ ul { list-style: none; }
 .footer__brand {
   display: flex;
   align-items: center;
-  gap: 0.625rem;
+  flex-wrap: wrap;
+  gap: 0.625rem 1rem;
 }
-.footer__logo { font-size: 1.6rem; }
 .footer__nav { display: flex; gap: 1.5rem; flex-wrap: wrap; }
 .footer__nav a {
   font-weight: 600;
@@ -780,10 +1125,10 @@ ul { list-style: none; }
   transition: color 0.2s;
 }
 .footer__nav a:hover { color: var(--white); }
-.footer__socials { display: flex; gap: 12px; }
+.footer__socials { display: flex; gap: 0.75rem; }
 .footer__social {
-  width: 40px;
-  height: 40px;
+  width: 2.5rem;
+  height: 2.5rem;
   border-radius: 50%;
   background: rgba(255,255,255,0.1);
   display: flex;
@@ -802,11 +1147,14 @@ ul { list-style: none; }
 /* ============================================
    ABOUT — Planet
    ============================================ */
+/* Планета всегда крупнее экрана — и на десктопе (100vw), и на телефоне,
+   где 100vw было бы меньше трёх высот экрана */
 .about__planet {
   position: fixed;
   bottom: -200%;
   left: 46%;
-  width: 100vw;
+  width: max(100vw, 150svh);
+  max-width: none;          /* сбрасываем img{max-width:100%} — иначе ширина обрежется */
   height: auto;
   z-index: 11;
   opacity: 0;
@@ -816,24 +1164,13 @@ ul { list-style: none; }
   image-rendering: auto;
   filter: saturate(0.8) brightness(0.9);
 }
+
 /* ============================================
    MOBILE — Layout only
    ============================================ */
-@media (max-width: 768px) {
-  .contacts__grid { padding: 1.5rem; gap: 2rem; }
-  .hero__actions { flex-direction: column; align-items: center; }
-  .about__planet {
-    width: 600vw;
-    bottom: -30rem;
-  }
-  .section { padding: 4rem 0; }
-  .section__header { margin-bottom: 2.5rem; }
-  .about__grid,
-  .programs__grid,
-  .team__grid { grid-template-columns: 1fr; }
-  .pricing__slide { flex: 0 0 85vw; min-width: 260px; }
-  .contacts__grid { grid-template-columns: 1fr; gap: 2rem; }
+@media (max-width: 39.98em) {
   .footer__inner { flex-direction: column; text-align: center; }
+  .footer__brand { flex-direction: column; }
   .footer__nav { justify-content: center; }
   .footer__socials { justify-content: center; }
 }

@@ -5,12 +5,19 @@
 
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-/* ----- Nav logo fallback: emoji if the logo file fails to load ----- */
+// Предохранитель: если скрипт упал с необработанной ошибкой — снять .js с <html>.
+// CSS тогда показывает всё, что прятал для анимаций появления, и ставит hero
+// в поток: страница остаётся читаемой без хореографии
+window.addEventListener('error', () => {
+  document.documentElement.classList.remove('js');
+});
+
+/* ----- Nav logo fallback: wordmark if the logo file fails to load ----- */
 (function initNavLogoFallback() {
   const img = document.querySelector('.nav-bar__logo-default');
-  const emoji = document.querySelector('.nav-bar__logo-emoji');
-  if (!img || !emoji) return;
-  const apply = () => { img.style.display = 'none'; emoji.style.display = 'inline-block'; };
+  const fallback = document.querySelector('.nav-bar__logo-fallback');
+  if (!img || !fallback) return;
+  const apply = () => { img.style.display = 'none'; fallback.style.display = 'inline-block'; };
   img.addEventListener('error', apply);
   // Этот скрипт — модуль (deferred): ошибка могла произойти до начала прослушки
   if (img.complete && img.naturalWidth === 0) apply();
@@ -24,7 +31,9 @@ const allNavLinks = document.querySelectorAll('.nav-bar__link, .mobile-nav__item
 const sections = Array.from(document.querySelectorAll('main > section[id]'));
 
 function highlightActive() {
-  const scrollY = window.scrollY + 200;
+  // Линия срабатывания — доля высоты экрана, а не фикс. 200px: на телефоне
+  // и на большом мониторе пункт подсвечивается в одинаковой точке скролла
+  const scrollY = window.scrollY + window.innerHeight * 0.3;
   let current = null;
 
   for (const el of sections) {
@@ -52,33 +61,99 @@ document.querySelectorAll('a[href^="#"]').forEach(anchor => {
     if (!href || href === '#') return;
 
     const target = document.querySelector(href);
-    if (target) {
-      e.preventDefault();
-      target.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'start' });
+    if (!target) return;
+    e.preventDefault();
+
+    // Hero — position:fixed и прижат к верхнему краю вьюпорта, поэтому
+    // scrollIntoView на нём ничего не делает (браузер считает элемент
+    // «уже сверху» и не скроллит). Ссылка на hero (кнопка «Главная») —
+    // это прокрутка окна в самый верх, а не выравнивание элемента.
+    if (getComputedStyle(target).position === 'fixed') {
+      window.scrollTo({ top: 0, behavior: reducedMotion ? 'auto' : 'smooth' });
+      return;
     }
+    target.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'start' });
   });
 });
 
-/* ----- Scroll-reveal animations (consistent, like hero cinematic) ----- */
-const revealEls = document.querySelectorAll(
+/* ----- Scroll-reveal animations (consistent, like hero cinematic) -----
+   Повторяемо: блок проявляется КАЖДЫЙ раз при входе в видимую зону и
+   сбрасывается, когда полностью покидает экран — анимация работает всегда,
+   а не один раз за загрузку страницы */
+const revealEls = Array.from(document.querySelectorAll(
   '.section__header, .about__card, .program-card, .team-card, .pricing-card'
-);
+));
+const revealSet = new Set(revealEls);
+const revealTimers = new Map(); // el -> отложенный show
 
-revealEls.forEach(el => {
-  const check = () => {
-    const rect = el.getBoundingClientRect();
-    // Animate only when the element actually appears in the visible zone
-    if (rect.top < window.innerHeight * 0.92 && rect.bottom > 0) {
-      requestAnimationFrame(() => el.classList.add('is-visible'));
-      window.removeEventListener('scroll', check);
-      window.removeEventListener('resize', check);
-    }
+function showReveal(el, delay) {
+  const prev = revealTimers.get(el);
+  if (prev) clearTimeout(prev);
+  const run = () => {
+    revealTimers.delete(el);
+    if (delay) el.style.transitionDelay = delay + 'ms';
+    el.classList.add('is-visible');
+    // Задержку снимаем после fade, чтобы hover-подъём оставался быстрым
+    if (delay) setTimeout(() => { el.style.transitionDelay = ''; }, delay + 500);
   };
-  window.addEventListener('scroll', check, { passive: true });
-  window.addEventListener('resize', check, { passive: true });
-  // Delay the initial check so first paint happens before any is-visible
-  setTimeout(check, 300);
-});
+  if (delay) revealTimers.set(el, setTimeout(run, delay));
+  else run();
+}
+
+function hideReveal(el) {
+  const prev = revealTimers.get(el);
+  if (prev) { clearTimeout(prev); revealTimers.delete(el); }
+  el.style.transitionDelay = '';
+  // Мгновенный hide (элемент уже полностью вне экрана), чтобы повторный
+  // вход всегда начинался с opacity 0, а не с середины затухания
+  el.style.transition = 'none';
+  el.classList.remove('is-visible');
+  void el.offsetWidth; // reflow: применяем transition:none и возвращаем его
+  el.style.transition = '';
+}
+
+function updateReveals() {
+  const vh = window.innerHeight;
+  const vw = window.innerWidth;
+  for (const el of revealEls) {
+    const rect = el.getBoundingClientRect();
+    const isVisible = el.classList.contains('is-visible');
+    // Зеркальный триггер для обоих направлений скролла:
+    // — вход снизу: верх элемента проходит линию 60% высоты экрана;
+    // — вход сверху (скролл вверх): низ элемента проходит ту же линию,
+    //   чтобы fade проигрывался в видимости, а не за пределами экрана
+    // Горизонтальное перекрытие обязательно: иначе карточки вне экрана
+    // слайдера цен циклически показывались бы/сбрасывались на каждом скролле
+    const hOverlap = rect.left < vw && rect.right > 0;
+    const inZone =
+      hOverlap &&
+      ((rect.top >= 0 && rect.top < vh * 0.6) ||
+       (rect.top < 0 && rect.bottom > vh * 0.6));
+    // Полностью вне экрана (в любом направлении, включая горизонтальный
+    // слайдер цен) — сбрасываем, чтобы анимация проигралась снова
+    const fullyOut = rect.bottom < 0 || rect.top > vh || rect.right < 0 || rect.left > vw;
+
+    if (inZone && !isVisible && !revealTimers.has(el)) {
+      // Каскад всего блока: как только сработал первый элемент секции,
+      // показываем все её скрытые элементы по очереди (заголовок → контент ниже)
+      const section = el.closest('.section');
+      const targets = section ? revealEls.filter((e) => section.contains(e)) : [el];
+      let step = 0;
+      for (const target of targets) {
+        if (target.classList.contains('is-visible') || revealTimers.has(target)) continue;
+        showReveal(target, step * 50);
+        step++;
+      }
+    } else if (fullyOut && isVisible) {
+      hideReveal(el);
+    }
+  }
+}
+
+window.addEventListener('scroll', updateReveals, { passive: true });
+window.addEventListener('resize', updateReveals, { passive: true });
+// Первичный проход с задержкой, чтобы first paint happened before any is-visible
+setTimeout(updateReveals, 300);
 
 /* ----- Simple form handler (demo — no backend yet) ----- */
 const form = document.getElementById('contact-form');
@@ -291,6 +366,10 @@ if (hero) {
     const canvas = hero.querySelector('.hero__canvas');
     const hint = hero.querySelector('.hero__scroll-hint');
     if (!content || !aurora) return;
+    // Текст и кнопка гаснут и сдвигаются вместе — это одна группа сцены.
+    // Обёртка .hero__actions не под stall-guard (guard смотрит на вложенный
+    // [data-hero-enter]), поэтому inline-стиль скролла её свободно гасит
+    const textGroup = [content, hero.querySelector('.hero__actions')].filter(Boolean);
 
     const finePointer = window.matchMedia('(pointer: fine)').matches;
     const canParallax = finePointer && !reducedMotion;
@@ -300,19 +379,27 @@ if (hero) {
 
     function applyScrollParallax() {
       const scrollY = window.scrollY || 0;
-      const fade = Math.max(0, 1 - scrollY / 520);
-      content.style.transform = `translate3d(${currentX * 18}px, ${currentY * 12 + scrollY * 0.24}px, 0)`;
-      content.style.opacity = String(fade);
+      const vh = window.innerHeight || 1;
+      // Все пороги — доли высоты экрана, чтобы хореография скролла была
+      // одинаковой на телефоне, планшете и большом мониторе.
+      // Текст гаснет к 33% высоты — до порога reveal секции «О нас»,
+      // чтобы fixed-текст hero не накладывался на входящую секцию
+      const fade = Math.max(0, 1 - scrollY / (vh * 0.33));
+      for (const el of textGroup) {
+        el.style.transform = `translate3d(${currentX * 18}px, ${currentY * 12 + scrollY * 0.24}px, 0)`;
+        el.style.opacity = String(fade);
+      }
       if (logo) {
         logo.style.transform = `translate3d(0, ${-scrollY * 0.3}px, 0)`;
-        logo.style.opacity = String(Math.max(0, 1 - scrollY / 400));
+        logo.style.opacity = String(Math.max(0, 1 - scrollY / (vh * 0.44)));
       }
       aurora.style.transform = `translate3d(${currentX * -32}px, ${currentY * -22 + scrollY * 0.14}px, 0)`;
       if (canvas) {
         canvas.style.transform = `translate3d(${currentX * -16}px, ${currentY * -12 + scrollY * 0.08}px, 0)`;
         canvas.style.opacity = String(fade);
       }
-      if (hint) hint.style.opacity = scrollY > 60 ? '0' : '';
+      // Классом, а не inline opacity: подсказка под stall-guard (!important)
+      if (hint) hint.classList.toggle('is-hidden', scrollY > vh * 0.07);
     }
 
     function applyMouseParallax() {
@@ -362,8 +449,9 @@ if (hero) {
     let lastDrawn = -1;
     let lastFlightState = 'base';
 
-    const isMobile = () => window.matchMedia('(max-width: 768px)').matches;
-    const baseTransform = () => (isMobile() ? 'translateX(-50%)' : 'translateY(-50%)');
+    // Базовое состояние одно для всех экранов: робот стоит в своей ячейке
+    // hero-сетки (позицию задаёт CSS), полёт — трансформ поверх неё
+    const BASE_TRANSFORM = '';
 
     function loadFrame(idx) {
       if (cache.has(idx)) {
@@ -400,10 +488,9 @@ if (hero) {
 
     function applyFlight() {
       const progress = heroProgress();
-      const base = baseTransform();
       if (progress < 0.5) {
         if (lastFlightState !== 'base') {
-          mascot.style.transform = base;
+          mascot.style.transform = BASE_TRANSFORM;
           mascot.style.opacity = '1';
           lastFlightState = 'base';
         }
@@ -417,7 +504,7 @@ if (hero) {
       const rot = ease * 16;                   // deg — tilt nose up
       const sc = 1 - ease * 0.3;
       const op = Math.max(0, 1 - flightT);
-      mascot.style.transform = `${base} translate(${dx}vw, ${dy}vh) rotate(${rot}deg) scale(${sc})`;
+      mascot.style.transform = `translate(${dx}vw, ${dy}vh) rotate(${rot}deg) scale(${sc})`;
       mascot.style.opacity = String(op); // затухание по мере подъёма
     }
 
@@ -440,7 +527,7 @@ if (hero) {
     window.addEventListener('resize', () => {
       // snap the mascot back to its base position after an orientation change
       if (heroProgress() < 0.5) {
-        mascot.style.transform = baseTransform();
+        mascot.style.transform = BASE_TRANSFORM;
         mascot.style.opacity = '1';
         lastFlightState = 'base';
       }
@@ -476,8 +563,12 @@ if (hero) {
   let current = 0;
   let perView = 1;
 
+  // Сколько карточек на экране — те же ступени, что и .pricing__slide в CSS:
+  // 3 от 64em, 2 от 40em, иначе 1
   function calcPerView() {
-    return window.matchMedia('(min-width: 769px)').matches ? 3 : 1;
+    if (window.matchMedia('(min-width: 64em)').matches) return 3;
+    if (window.matchMedia('(min-width: 40em)').matches) return 2;
+    return 1;
   }
 
   function totalGroups() {
