@@ -453,6 +453,11 @@ if (hero) {
     // hero-сетки (позицию задаёт CSS), полёт — трансформ поверх неё
     const BASE_TRANSFORM = '';
 
+    // Базовый путь сайта (для GitHub Pages из подпути /dobrorobot/ и для
+    // локальной разработки из корня) — относительный путь, чтобы кадры
+    // загружались правильно на любом хостинге
+    const BASE = import.meta.env.BASE_URL;
+
     function loadFrame(idx) {
       if (cache.has(idx)) {
         // Настоящий LRU: переустанавливаем в конец (Map хранит порядок вставки)
@@ -472,7 +477,7 @@ if (hero) {
           resolve(img);
         };
         img.onerror = () => reject(new Error('frame_' + idx + '.webp'));
-        img.src = '/mascot-frames/frame_' + String(idx).padStart(4, '0') + '.webp';
+        img.src = BASE + 'mascot-frames/frame_' + String(idx).padStart(4, '0') + '.webp';
       });
     }
 
