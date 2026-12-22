@@ -1013,7 +1013,6 @@ ul { list-style: none; }
      плашка выступает из-под её низа на телефоне */
   --contact-overlap: clamp(2rem, 1.25rem + 2.5vw, 6rem);
   --contact-lip: clamp(1.25rem, 1rem + 0.8vw, 2rem);
-  --contact-tuck: 1.25rem;
 }
 .contacts__info {
   position: relative;
@@ -1022,9 +1021,11 @@ ul { list-style: none; }
   --contact-icon: clamp(2.75rem, 1rem + 2.4vw, 4rem);
   display: flex;
   flex-direction: column;
-  justify-content: center;
+  /* Строки распределены по всей высоте плашки — как поля в форме, а не
+     собраны в центре с пустыми краями */
+  justify-content: space-between;
   gap: clamp(1.5rem, 1.25rem + 1.2vw, 2.5rem);
-  margin: 0 var(--contact-tuck);
+  margin: 0;
   /* Снизу запас под заход карточки — текст остаётся на видимой части */
   padding: var(--card-pad-y) var(--card-pad-x) calc(var(--card-pad-y) + var(--contact-lip));
   border-radius: var(--radius-md);
@@ -1034,12 +1035,17 @@ ul { list-style: none; }
   backdrop-filter: blur(18px);
 }
 @media (min-width: 48em) {
-  /* Две равные половины: видимая часть плашки и карточка формы одной ширины
-     (по 50%), стык — на середине. Карточка заходит на плашку на
-     --contact-overlap отрицательным полем — от этого она шире своей колонки
-     на весь заход, поэтому колонка карточки = 50% − заход */
+  /* Две равные колонки: плашка и карточка формы одинаковой ширины, а
+     align-items: stretch держит их одной высоты — верх и низ на одной линии.
+     Карточка заезжает на плашку справа отрицательным полем, поэтому её видимый
+     левый край уходит на плашку, а габариты обоих блоков остаются равными */
   .contacts__grid {
-    grid-template-columns: minmax(0, 1fr) minmax(0, calc(50% - var(--contact-overlap)));
+    /* Колонки подобраны так, что габариты обоих блоков равны: у формы
+       отрицательное левое поле, поэтому её видимый бокс = колонка + заход.
+       Левая колонка шире на половину захода, правая — уже, и боксы совпадают */
+    grid-template-columns:
+      minmax(0, calc(50% + var(--contact-overlap) / 2))
+      minmax(0, calc(50% - var(--contact-overlap) / 2));
   }
   /* Плашка и карточка — одна строка сетки, align-items: stretch держит их
      одной высоты: верх и низ на одной линии. Справа у плашки запас под заход
