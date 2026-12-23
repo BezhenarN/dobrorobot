@@ -16,8 +16,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
-  <script type="module" crossorigin src="./assets/index-CRBa149Y.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-BhZDhLyn.css">
+  <script type="module" crossorigin src="./assets/index-6Jw8NjyP.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-BO8MgCwb.css">
 </head>
 <body>
 
@@ -209,6 +209,12 @@
 
     <!-- ===== TEAM ===== -->
     <section class="section section--light" id="team">
+      <!-- Космонавт на лунном ровере — декоративная картинка блока «Наши педагоги».
+           Стоит на «земле» секции за карточками (z-11, как персонажи), вращается
+           при скролле (main.js: initTeamAstronaut) -->
+      <div class="team__astronaut" aria-hidden="true">
+        <img src="./characters/astronaut.webp" alt="" width="1536" height="1024">
+      </div>
       <div class="container">
         <div class="section__header">
           <span class="section__badge">Команда</span>
@@ -254,6 +260,13 @@
 
     <!-- ===== PRICING ===== -->
     <section class="section" id="pricing">
+      <!-- Глянцевый спутник с солнечными панелями — декоративная картинка блока
+           «Выберите свой формат». Летит по дуге (радугой) слева направо за
+           карточками (z-11, как персонажи), увеличивается в центральной точке
+           дуги, скорость — тайм-варп (main.js: initPricingSatellite) -->
+      <div class="pricing__satellite" aria-hidden="true">
+        <img src="./characters/satellite.webp" alt="" width="1536" height="1024">
+      </div>
       <div class="container">
         <div class="section__header">
           <span class="section__badge">Стоимость</span>
@@ -422,6 +435,22 @@
     </section>
 
   </main>
+
+  <!-- ===== CHARACTERS — анимированная подложка «космический парад» =====
+       Три персонажа — фикс-слой подложки (как планета): стоят на «земле» у
+       нижней кромки экрана, плывут за контентом (z-11, под плашками z-20).
+       Появление по скроллу и покачивание — main.js / design.css -->
+  <div class="characters-bg" aria-hidden="true">
+    <div class="characters-bg__item characters-bg__item--boy">
+      <img src="./characters/boy.webp" alt="" width="739" height="1001">
+    </div>
+    <div class="characters-bg__item characters-bg__item--alien">
+      <img src="./characters/alien.webp" alt="" width="1236" height="1273">
+    </div>
+    <div class="characters-bg__item characters-bg__item--girl">
+      <img src="./characters/girl.webp" alt="" width="760" height="983">
+    </div>
+  </div>
 
   <img class="about__planet" src="./planet.webp" alt="" aria-hidden="true" width="1434" height="1338">
 
