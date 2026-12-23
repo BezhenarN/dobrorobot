@@ -873,8 +873,71 @@ ul { list-style: none; }
 /* Карточка — см. общий блок выше; бейдж программ — в design.css */
 
 /* ============================================
+   CHARACTERS — анимированная подложка «космический парад»
+   ============================================ */
+/* Персонажи — фикс-слой подложки (тот же принцип, что у планеты): стоят на
+   «земле» у нижней кромки экрана и плывут за контентом. z-index как у планеты —
+   11 (между фоном-«космосом» z-10 и плашками z-20), поэтому персонажи видны
+   в просветах между карточками и у краёв экрана, а сами карточки лежат поверх
+   них и не занимают лишнего места в потоке. Прозрачность (появление по скроллу)
+   — в main.js, покачивание — в design.css */
+.characters-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 11;                     /* как у планеты: над фоном, под плашками */
+  pointer-events: none;
+  display: flex;
+  align-items: flex-end;            /* все персонажи стоят на одной «земле» */
+  justify-content: center;
+  gap: clamp(0.75rem, 3vw, 2.5rem);
+  padding: 0 var(--edge);
+  opacity: 0;                      /* до первого скролла подложка скрыта */
+  will-change: opacity;
+}
+.characters-bg__item {
+  position: relative;
+  will-change: transform;
+  flex-shrink: 0;                 /* не давать обёртке сжиматься — иначе картинка деформируется */
+}
+.characters-bg__item img {
+  /* Высота — крупная доля экрана: персонажи должны быть заметными, как планета.
+     Инопланетянин почти квадратный, мальчик/девочка — портретные, поэтому
+     ширина автоматическая. Тень даёт глубину на тёмном «космосе».
+     max-width: none — перебиваем глобальное img{max-width:100%}, чтобы
+     картинка не сжималась по ширине при нехватке места (иначе деформация) */
+  height: clamp(22rem, 68svh, 48rem);
+  width: auto;
+  max-width: none;
+  display: block;
+  filter: drop-shadow(0 1.5rem 3rem rgba(4, 4, 18, 0.55));
+}
+
+/* ============================================
    TEAM — Layout only
    ============================================ */
+/* Космонавт на лунном ровере — декоративная картинка блока «Наши педагоги».
+   Лежит за карточками (z-11, как персонажи-подложка), видна в просветах между
+   ними и у краёв экрана. Вращение при скролле — main.js */
+.team__astronaut {
+  position: absolute;
+  inset: 0;
+  z-index: 11;                      /* тот же слой, что у персонажей: над «космосом», под плашками */
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  pointer-events: none;
+  overflow: hidden;
+}
+.team__astronaut img {
+  width: auto;
+  height: clamp(22rem, 68svh, 48rem);
+  max-width: none;                  /* перебиваем глобальное img{max-width:100%} — иначе картинка деформируется */
+  flex-shrink: 0;
+  display: block;
+  filter: drop-shadow(0 1.5rem 3rem rgba(4, 4, 18, 0.55));
+  will-change: transform;
+}
+
 .team-card {
   text-align: center;
 }
@@ -897,6 +960,29 @@ ul { list-style: none; }
 /* ============================================
    PRICING — Layout only
    ============================================ */
+/* Глянцевый спутник — декоративная картинка блока «Выберите свой формат».
+   Лежит за карточками (z-11, как персонажи-подложка), видна в просветах между
+   ними и у краёв экрана. Летит по дуге (радугой) слева направо, увеличивается
+   в центральной точке дуги, скорость — тайм-варп. Движение — main.js */
+.pricing__satellite {
+  position: absolute;
+  inset: 0;
+  z-index: 11;                      /* тот же слой, что у персонажей: над «космосом», под плашками */
+  pointer-events: none;
+  overflow: hidden;
+}
+.pricing__satellite img {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: auto;
+  height: clamp(14rem, 32svh, 24rem);
+  max-width: none;                  /* перебиваем глобальное img{max-width:100%} — иначе картинка деформируется */
+  display: block;
+  filter: drop-shadow(0 1.5rem 3rem rgba(4, 4, 18, 0.55));
+  will-change: transform;
+}
+
 .pricing__wrapper {
   position: relative;
   margin-bottom: var(--space-lg);

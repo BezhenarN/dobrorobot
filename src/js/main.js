@@ -220,6 +220,64 @@ if (form) {
 })();
 
 /* ==========================================
+   TEAM ASTRONAUT — космонавт на лунном ровере
+   Декоративная картинка блока «Наши педагоги»: стоит за карточками (z-11)
+   и вращается при скролле. Угол — доля прогресса скролла страницы, поэтому
+   скорость вращения одинакова на любом экране и не зависит от высоты секции
+   ========================================== */
+(function initTeamAstronaut() {
+  const img = document.querySelector('.team__astronaut img');
+  if (!img) return;
+
+  // Градусов на пиксель прокрутки: за 1200px — полный оборот
+  const DEGS_PER_PX = 0.3;
+
+  function draw() {
+    const scrollY = window.scrollY || 0;
+    img.style.transform = `rotate(${scrollY * DEGS_PER_PX}deg)`;
+  }
+
+  window.addEventListener('scroll', draw, { passive: true });
+  window.addEventListener('resize', draw, { passive: true });
+  draw();
+})();
+
+/* ==========================================
+   CHARACTERS — анимированная подложка «космический парад»
+   Персонажи — фикс-слой подложки (тот же принцип, что у планеты):
+   стоят на «земле» у нижней кромки экрана и плывут за контентом
+   (z-11, под плашками z-20). Появляются не сразу после hero, а в момент
+   долистывания до секции «Группы по возрасту» (#programs), и затем улетают
+   вверх параллаксом по мере скролла. Покачивание — в design.css
+   ========================================== */
+(function initCharacters() {
+  const layer = document.querySelector('.characters-bg');
+  const programs = document.querySelector('#programs');
+  if (!layer || !programs) return;
+
+  function draw() {
+    const rect = programs.getBoundingClientRect();
+    const vh = window.innerHeight || 1;
+    // Прогресс проезда секции: 0, когда её верх только вошёл в нижнюю кромку
+    // экрана, 1 — когда низ ушёл за верхнюю кромку. Персонажи проявляются
+    // именно в момент достижения этой секции, а не сразу после hero
+    const progress = (vh - rect.top) / (vh + rect.height);
+    const clamped = Math.max(0, Math.min(1, progress));
+    // Прозрачность: быстро от 0 до 1, пока персонажи «выезжают» на экран
+    const opacity = Math.min(1, clamped * 2);
+    // Параллакс: чем дальше проскроллено, тем выше улёт (нарастающий, easeIn),
+    // чтобы «вылет» был драматичным — как у планеты, но проще
+    const rise = clamped * clamped * vh * 0.9;
+    layer.style.opacity = String(opacity);
+    layer.style.transform = `translateY(${-rise}px)`;
+  }
+
+  window.addEventListener('scroll', draw, { passive: true });
+  window.addEventListener('resize', draw, { passive: true });
+  draw();
+})();
+
+/* ==========================================
    HERO — cinematic motion-first
    Entrance choreography, canvas particles,
    mouse parallax, scroll parallax
@@ -642,4 +700,70 @@ if (hero) {
     buildDots();
     updateDots();
   }, { passive: true });
+})();
+
+/* ==========================================
+   PRICING SATELLITE — глянцевый спутник на солнечной орбите
+   Декоративная картинка блока «Выберите свой формат»: летит по дуге
+   (радугой) слева направо за карточками (z-11), увеличивается в центральной
+   точке дуги. Скорость — тайм-варп: у вершины дуги спутник замедляется
+   (как планета в initPlanet), у краёв — разгоняется
+   ========================================== */
+(function initPricingSatellite() {
+  const wrap = document.querySelector('.pricing__satellite');
+  const img = wrap ? wrap.querySelector('img') : null;
+  if (!wrap || !img) return;
+
+  const DURATION = 9000;            // мс на полный пролёт дуги (слева направо)
+  const ARC_AMP = 0.28;            // высота дуги — доля высоты секции
+  const ENLARGE = 0.45;            // во сколько раз спутник крупнеет в вершине дуги
+
+  // Тайм-варп: линейное время → «замедленный» прогресс. В вершине дуги
+  // (p=0.5) спутник движется медленнее, у краёв (p=0 и p=1) — быстрее.
+  // Производная этой функции минимальна в центре — именно там «зависание»
+  function warp(p) {
+    // плавный спад скорости к вершине: cos-кривая со сглаженным нулем
+    return p + 0.12 * Math.sin(2 * Math.PI * p);
+  }
+
+  function draw(time) {
+    const rect = wrap.getBoundingClientRect();
+    const vw = rect.width || 1;
+    const vh = rect.height || 1;
+    const iw = img.offsetWidth || 1;
+    const ih = img.offsetHeight || 1;
+
+    // Линейный прогресс 0 → 1 за DURATION мс, затем цикл
+    const lin = (time % DURATION) / DURATION;
+    // Замедленный прогресс (тайм-варп): у вершины дуги движение медленнее
+    const p = warp(lin);
+
+    // Позиция вдоль дуги: x — слева направо (от левого края до правого),
+    // y — подъём к вершине дуги. Синус даёт плавную дугу: низ у краёв,
+    // вершина в центре
+    const x = p * (vw - iw);
+    const y = (vh - ih) - ARC_AMP * vh * Math.sin(Math.PI * p);
+
+    // Увеличение в центральной точке: крупнее у вершины дуги
+    const scale = 1 + ENLARGE * Math.sin(Math.PI * p);
+
+    img.style.transform = `translate(${x}px, ${y}px) scale(${scale})`;
+  }
+
+  let rafId = null;
+  function tick(time) {
+    draw(time);
+    rafId = requestAnimationFrame(tick);
+  }
+
+  // Пауза, пока вкладка скрыта — фоновые циклы не жжём
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      if (rafId !== null) { cancelAnimationFrame(rafId); rafId = null; }
+    } else if (rafId === null) {
+      rafId = requestAnimationFrame(tick);
+    }
+  });
+
+  rafId = requestAnimationFrame(tick);
 })();

@@ -601,6 +601,24 @@
   border-bottom: none;
 }
 
+/* ============================================
+   ANIMATION: Characters — «Космический дрейф»
+   ============================================ */
+/* Покачивание — на картинке (translateY + лёгкий наклон); появление подложки
+   по скроллу (прозрачность слоя .characters-bg) — в main.js. Стартовая фаза
+   у каждого своя (отрицательные задержки): волна идёт слева направо —
+   мальчик → инопланетянин → девочка, «по возрастанию» */
+.characters-bg__item img {
+  animation: character-drift 3.4s ease-in-out infinite;
+}
+.characters-bg__item--alien img { animation-delay: -1.13s; }
+.characters-bg__item--girl img { animation-delay: -2.26s; }
+
+@keyframes character-drift {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-3.5%) rotate(-1deg); }
+}
+
 /* ===== Hero — CTA shimmer + pulse ring ==== */
 .hero__cta {
   position: relative;
